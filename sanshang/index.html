@@ -111,7 +111,10 @@ header p{margin:0 0 10px;color:var(--mute);font-size:13px}
 .wit{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:4px 2px;display:flex;flex-direction:column;align-items:center}
 .wit svg{width:100%;height:auto;max-height:90px}.wit span{font-size:12px;font-weight:700}
 .wit.on{border-color:var(--sec);box-shadow:0 0 0 2px var(--sec) inset}
-.wit.lock svg{filter:brightness(0);opacity:.18}.wit.lock span{color:var(--mute)}
+.wit.lock svg{filter:brightness(0);opacity:.18}
+.wdr{width:100%;flex-direction:row;gap:10px;padding:6px 12px;margin-bottom:12px;flex-wrap:wrap;justify-content:center}.wdr svg{width:90px;max-height:116px}.wdr span{font-size:15px}
+.wdt{font-size:13px;color:var(--sec)}
+.dlv{display:flex;gap:3px;width:100%;justify-content:center}.dlv i{width:14px;height:8px;border-radius:4px;background:var(--line)}.dlv i.on{background:#ff7043}.wit.lock span{color:var(--mute)}
 .gift{margin:18px auto 0;padding:14px;border:3px dashed var(--pri);border-radius:20px;max-width:300px;animation:pop .5s}
 .gtitle{font-weight:800;color:var(--pri)}.gav svg{width:120px;height:154px}
 @keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
@@ -120,7 +123,7 @@ header p{margin:0 0 10px;color:var(--mute);font-size:13px}
 .opt.line.kk{font-size:22px;color:var(--ink)}
 </style>
 <section id="stage"></section>
-<p class="note">點任何單字或 🔊 都能聽發音。聽不到聲音時，請把手機靜音鍵關掉、音量調大，再點一次 🔊。<br>版本 v12</p>
+<p class="note">點任何單字或 🔊 都能聽發音。聽不到聲音時，請把手機靜音鍵關掉、音量調大，再點一次 🔊。<br>版本 v14</p>
 </main>
 <script>
 const U=[
@@ -278,7 +281,7 @@ function buildQA(){
  const W=shuf(U[u].w).slice(0,5),mk=(p,q,a,ds)=>({p,q,a,o:shuf([a,...shuf(ds.filter(d=>d!=a)).slice(0,2)])});
  const art=w=>w[0]=="Santa Claus"?"It's Santa Claus.":`It's a ${w[0]}.`;
  if(u==0){const me=MYN(),ns=shuf(NAMES.filter(x=>x.toLowerCase()!=me.toLowerCase())),q=n=>mk(`<div class="em">🧒</div><div class="en">${n}</div>`,"What's your name?",`My name is ${n}.`,NAMES.concat(me?[me]:[]).map(x=>`My name is ${x}.`).concat(["I'm nine years old.","It's a robot."]));
-  if(!me)return ns.slice(0,5).map(q);const s=AV.state();return shuf(ns.slice(0,4).map(q)).concat(mk(`<div class="gav">${AV.avatar(s.g||"g",s.o)}</div><div class="zh">這是你自己！</div>`,"What's your name?",`My name is ${me}.`,NAMES.map(x=>`My name is ${x}.`).concat(["I'm nine years old."])))}
+  if(!me)return ns.slice(0,5).map(q);const s=AV.state();return shuf(ns.slice(0,4).map(q)).concat(mk(`<div class="gav">${AV.me()}</div><div class="zh">這是你自己！</div>`,"What's your name?",`My name is ${me}.`,NAMES.map(x=>`My name is ${x}.`).concat(["I'm nine years old."])))}
  if(u==1)return W.map(w=>mk(`<div class="em">🎂</div><div class="big">${w[2]}</div><div class="zh">${w[1]} 歲</div>`,"How old are you?",`I'm ${w[0]} years old.`,U[1].w.map(v=>`I'm ${v[0]} years old.`).concat(["My name is Amy."])));
  if(u==2)return W.map(w=>{const yes=Math.random()<.5,as=yes?w:shuf(U[2].w.filter(v=>v!=w))[0];return mk(`${pic(w)}<div class="zh">我現在覺得${w[1].replace(/的$/,"")}</div>`,`Are you ${as[0]}?`,yes?"Yes, I am.":"No, I'm not.",["Yes, I am.","No, I'm not.","I'm sorry."])});
  if(u==4)return W.map(w=>mk(pic(w),"What color is it?",`It's ${w[0]}.`,U[4].w.map(v=>`It's ${v[0]}.`).concat(["It's a robot."])));
