@@ -22,39 +22,55 @@ const legs=(p,s)=>`<rect x="41" y="88" width="7" height="16" rx="3" fill="${p}"/
 const shoes=s=>`<ellipse cx="44" cy="105" rx="6" ry="3.5" fill="${s}"/><ellipse cx="56" cy="105" rx="6" ry="3.5" fill="${s}"/>`;
 const arms=c=>`<path d="M38 66 L30 84" stroke="${c}" stroke-width="7" stroke-linecap="round"/><path d="M62 66 L70 84" stroke="${c}" stroke-width="7" stroke-linecap="round"/><circle cx="29.5" cy="87" r="4" fill="${SK}"/><circle cx="70.5" cy="87" r="4" fill="${SK}"/>`;
 // 噴火龍（原創）：12 套衣服收集完後解鎖（Lv.0 龍蛋），之後每過一關升一級，最高 Lv.12
-const DN=["龍蛋","破殼寶寶","小小龍","長出翅膀","小火花","背刺龍","大火球","紫焰龍","大翅膀","火焰尾巴","黃金鎧甲","黃金龍","噴火龍王"],DMAX=12;
+const DN=["龍蛋","破殼寶寶","小火龍","尾巴火焰","長出小角","長高了","長出翅膀","噴出火焰","大翅膀","背刺龍","黃金鎧甲","黑焰龍","黑焰龍王"],DMAX=12;
+const flame=(x,y,r,c1,c2,o)=>`<path d="M${x} ${y+r} C${x-r*1.1} ${y+r*.8} ${x-r*.9} ${y-r*.3} ${x-r*.35} ${y-r*.7} C${x-r*.4} ${y-r*1.2} ${x-r*.1} ${y-r*1.6} ${x+r*.1} ${y-r*2} C${x+r*.3} ${y-r*1.3} ${x+r*.9} ${y-r*1} ${x+r*.8} ${y-r*.2} C${x+r*1.1} ${y+r*.3} ${x+r*.7} ${y+r} ${x} ${y+r}Z" fill="${c2}" stroke="${o||"none"}" stroke-width="1"/><path d="M${x} ${y+r*.8} C${x-r*.6} ${y+r*.6} ${x-r*.5} ${y} ${x-r*.15} ${y-r*.4} C${x} ${y-r*.8} ${x+r*.1} ${y-r*1} ${x+r*.15} ${y-r*1.2} C${x+r*.5} ${y-r*.5} ${x+r*.55} ${y+r*.2} ${x} ${y+r*.8}Z" fill="${c1}"/>`;
 function dragon(L){
  L=Math.max(0,Math.min(DMAX,L|0));
- if(L==0)return `<svg viewBox="0 -10 100 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="50" cy="108" rx="24" ry="4" fill="#000" opacity=".12"/><ellipse cx="50" cy="76" rx="24" ry="31" fill="#fff3e0" stroke="#ffcc80" stroke-width="2"/><circle cx="40" cy="64" r="6" fill="#ef5350"/><circle cx="60" cy="80" r="7" fill="#ef5350"/><circle cx="45" cy="93" r="4" fill="#ef5350"/><circle cx="62" cy="59" r="3.5" fill="#ef5350"/><path d="M34 52 L40 57 L45 51 L50 56" stroke="#8d6e63" stroke-width="1.6" fill="none" stroke-linecap="round"/>${star(76,48,4,"#ffd21f")}${star(24,62,3,"#ffd21f")}</svg>`;
- const T=L>=11?{b:"#ffb300",d:"#e08e00",w:"#ffe082",f:["#fff176","#ff7043"]}:L>=7?{b:"#7e57c2",d:"#5e35b1",w:"#b39ddb",f:["#80deea","#7c4dff"]}:{b:"#ef5350",d:"#c62828",w:"#ffab91",f:["#ffeb3b","#ff7043"]};
- const belly="#ffe0a3";let g="";
- // 翅膀
- if(L>=8)g+=`<path d="M38 70 Q14 40 6 56 Q16 58 12 70 Q22 68 20 80 Q30 76 36 84Z" fill="${T.w}" stroke="${T.d}" stroke-width="1.5"/><path d="M62 70 Q86 40 94 56 Q84 58 88 70 Q78 68 80 80 Q70 76 64 84Z" fill="${T.w}" stroke="${T.d}" stroke-width="1.5"/>`;
- else if(L>=3)g+=`<path d="M38 72 Q24 56 20 66 Q28 68 26 76 Q32 75 37 82Z" fill="${T.w}" stroke="${T.d}" stroke-width="1.2"/><path d="M62 72 Q76 56 80 66 Q72 68 74 76 Q68 75 63 82Z" fill="${T.w}" stroke="${T.d}" stroke-width="1.2"/>`;
- // 尾巴
- g+=`<path d="M36 94 Q18 100 16 86 Q22 92 34 86Z" fill="${T.b}"/>`;
- g+=L>=9?`<path d="M17 88 Q6 80 12 68 Q14 76 18 74 Q16 82 22 84Z" fill="${T.f[1]}"/><path d="M17 86 Q12 80 15 74 Q17 80 20 81Z" fill="${T.f[0]}"/>`:`<path d="M17 87 L9 82 L15 92Z" fill="${T.d}"/>`;
- // 背刺
- if(L>=5)g+=`<path d="M32 46 L25 42 L31 52Z M30 58 L22 56 L30 65Z M31 70 L23 70 L32 78Z" fill="${T.d}"/>`;
- // 身體、肚子、腳、手
- g+=`<ellipse cx="50" cy="84" rx="19" ry="20" fill="${T.b}"/><ellipse cx="51" cy="88" rx="12" ry="14" fill="${belly}"/><path d="M42 82 Q51 85 60 82 M41 89 Q51 92 61 89 M43 96 Q51 99 59 96" stroke="#f4b860" stroke-width="1.3" fill="none"/>`;
- if(L>=10)g+=`<path d="M39 78 Q51 72 63 78 L61 94 Q51 102 41 94Z" fill="#ffd54f" stroke="#e0a800" stroke-width="1.5"/><path d="M51 80 L55 86 L51 92 L47 86Z" fill="#e8383b"/>`;
- g+=`<ellipse cx="41" cy="103" rx="7" ry="4.5" fill="${T.d}"/><ellipse cx="60" cy="103" rx="7" ry="4.5" fill="${T.d}"/><ellipse cx="35" cy="83" rx="4" ry="6" fill="${T.b}" transform="rotate(25 35 83)"/><ellipse cx="66" cy="83" rx="4" ry="6" fill="${T.b}" transform="rotate(-25 66 83)"/>`;
- // 角
- if(L>=2)g+=`<path d="M39 34 L33 20 L45 30Z M61 33 L68 19 L57 30Z" fill="#fff8e1" stroke="#d7b98a" stroke-width="1"/>`;
- // 頭
- g+=`<circle cx="50" cy="50" r="19" fill="${T.b}"/><ellipse cx="57" cy="58" rx="13" ry="8.5" fill="${T.b}"/><ellipse cx="58" cy="60" rx="10" ry="5.5" fill="${belly}"/><circle cx="62" cy="55" r="1.2" fill="${T.d}"/><circle cx="67" cy="55.5" r="1.2" fill="${T.d}"/>`;
- g+=`<ellipse cx="43" cy="46" rx="4" ry="4.8" fill="#2b2a33"/><ellipse cx="56" cy="46" rx="4" ry="4.8" fill="#2b2a33"/><circle cx="44.4" cy="44.3" r="1.5" fill="#fff"/><circle cx="57.4" cy="44.3" r="1.5" fill="#fff"/><ellipse cx="38" cy="54" rx="3.5" ry="2" fill="#ff9aa2" opacity=".7"/><path d="M52 62 Q58 66 64 62" stroke="${T.d}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
- // 火
- if(L>=12)g+=`<path d="M70 60 Q84 50 98 56 Q90 60 98 64 Q84 70 70 62Z" fill="#ff7043"/><path d="M71 60 Q82 55 92 58 Q84 61 92 63 Q82 66 71 62Z" fill="#ffeb3b"/><path d="M72 60.5 Q78 59 84 60 Q78 62 72 61.5Z" fill="#80deea"/>`;
- else if(L>=6)g+=`<path d="M70 60 Q82 51 95 56 Q88 60 95 64 Q82 69 70 62Z" fill="${T.f[1]}"/><path d="M71 60 Q80 56 88 58.5 Q82 61 88 63 Q80 65 71 62Z" fill="${T.f[0]}"/>`;
- else if(L>=4)g+=`<circle cx="74" cy="60" r="3" fill="${T.f[1]}"/><circle cx="80" cy="58" r="2.2" fill="${T.f[0]}"/><circle cx="84" cy="62" r="1.6" fill="${T.f[1]}"/>`;
- // 皇冠
- if(L>=12)g+=`<path d="M38 33 L41 21 L46 28 L50 18 L54 28 L59 21 L62 33Z" fill="#ffd21f" stroke="#e0a800" stroke-width="1"/><circle cx="50" cy="26" r="1.8" fill="#e8383b"/>`+star(86,30,4,"#ffd21f")+star(14,40,3,"#ffd21f");
- const k=L==1?.62:.66+L*.03;
+ const SV=x=>`<svg viewBox="0 -10 100 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${x}</svg>`;
+ if(L==0)return SV(`<defs><radialGradient id="dgegg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fffdf7"/><stop offset="1" stop-color="#f3d9b0"/></radialGradient></defs><ellipse cx="50" cy="108" rx="24" ry="4" fill="#000" opacity=".15"/><path d="M50 44 C66 44 75 66 75 82 C75 98 64 107 50 107 C36 107 25 98 25 82 C25 66 34 44 50 44Z" fill="url(#dgegg)" stroke="#8a5a2b" stroke-width="1.8"/><path d="M33 70 L40 66 L44 72 L50 67 L56 73 L61 67 L67 71" stroke="#e8453c" stroke-width="4" fill="none" stroke-linejoin="round"/><path d="M30 88 L38 84 L44 90 L50 85 L56 91 L62 85 L70 89" stroke="#e8453c" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M57 50 L54 57 L58 60" stroke="#8a5a2b" stroke-width="1.4" fill="none"/><ellipse cx="40" cy="58" rx="4" ry="7" fill="#fff" opacity=".7" transform="rotate(25 40 58)"/>${star(78,52,4,"#ffd21f")}${star(22,66,3,"#ffd21f")}`);
+ const dark=L>=11,id=dark?"k":"r";
+ const T=dark?{b1:"#5b5590",b2:"#24213d",be1:"#e8e2ff",be2:"#a497ee",w1:"#8c9eff",w2:"#283593",o:"#0e0c1c",f:["#e0f7fa","#29b6f6"],eye:"#4dd0ff",hn:"#2b2840"}:{b1:"#ff7a45",b2:"#d4251c",be1:"#fff3c4",be2:"#ffc46b",w1:"#ffe082",w2:"#ff8f00",o:"#5a1a10",f:["#fff59d","#ff6d00"],eye:"#ffca28",hn:"#fff3dc"};
+ const defs=`<defs><linearGradient id="dgb${id}" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="${T.b1}"/><stop offset="1" stop-color="${T.b2}"/></linearGradient><linearGradient id="dge${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.be1}"/><stop offset="1" stop-color="${T.be2}"/></linearGradient><linearGradient id="dgw${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${T.w1}"/><stop offset="1" stop-color="${T.w2}"/></linearGradient></defs>`;
+ const B=`fill="url(#dgb${id})" stroke="${T.o}" stroke-width="1.6" stroke-linejoin="round"`,E=`fill="url(#dge${id})" stroke="${T.o}" stroke-width="1.2" stroke-linejoin="round"`,W=`fill="url(#dgw${id})" stroke="${T.o}" stroke-width="1.6" stroke-linejoin="round"`;
+ let g="";const fr=2.5+L*.55;
+ if(L<=4){ // 寶寶：圓滾滾、大眼睛、尾巴有火
+  g+=`<path d="M38 96 C28 102 18 98 15 88 C20 92 28 92 36 88Z" ${B}/>`+flame(15,82,fr,T.f[0],T.f[1],T.o);
+  g+=`<path d="M36 100 C32 92 34 76 42 70 C48 66 58 66 62 72 C68 80 68 94 62 100 C56 106 42 106 36 100Z" ${B}/><path d="M36 99 C33 92 34 80 40 72 C38 82 39 94 44 104 C40 103 37 102 36 99Z" fill="${T.o}" opacity=".25"/><path d="M44 74 C50 72 56 74 58 80 C60 88 58 96 54 100 C50 102 46 102 44 98 C42 90 42 80 44 74Z" ${E}/><path d="M44 82 Q51 84 58 82 M43 90 Q51 92 59 90" stroke="${T.o}" stroke-width=".8" fill="none" opacity=".5"/>`;
+  g+=`<path d="M36 100 C34 106 40 108 46 107 C47 104 44 101 42 100Z M56 100 C56 106 62 108 67 106 C67 102 63 100 60 99Z" ${B}/><path d="M39 107 L40 105 M43 107 L43.5 105 M60 106.5 L60.5 104.5 M64 106 L64 104" stroke="#fff" stroke-width="1"/>`;
+  g+=`<path d="M60 80 C66 82 69 86 68 90" stroke="${T.o}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M60 80 C66 82 69 86 68 90" stroke="${T.b2}" stroke-width="4.4" fill="none" stroke-linecap="round"/>`;
+  if(L>=4)g+=`<path d="M40 40 C36 34 34 30 35 26 C39 29 43 34 45 38Z M53 37 C54 31 57 27 61 25 C61 30 59 35 57 39Z" fill="${T.hn}" stroke="${T.o}" stroke-width="1.2" stroke-linejoin="round"/>`;
+  g+=`<path d="M30 56 C30 42 40 34 52 35 C62 36 68 42 72 50 C78 52 80 58 77 62 C74 67 64 68 56 68 C42 70 30 66 30 56Z" ${B}/><path d="M60 64 C66 66 74 65 77 62 C75 68 66 70 58 68Z" ${E}/><circle cx="73" cy="55" r="1" fill="${T.o}"/><path d="M31 58 C34 66 46 69 56 68 C44 66 36 62 31 58Z" fill="${T.o}" opacity=".25"/><path d="M38 41 C42 38 47 37 52 37" stroke="#fff" stroke-width="2" opacity=".6" fill="none" stroke-linecap="round"/>`;
+  g+=`<ellipse cx="47" cy="52" rx="5.5" ry="7" fill="#fff" stroke="${T.o}" stroke-width="1.2"/><ellipse cx="62" cy="51" rx="4.8" ry="6.5" fill="#fff" stroke="${T.o}" stroke-width="1.2"/><ellipse cx="48" cy="53" rx="3.8" ry="5" fill="#2b2a33"/><ellipse cx="62.8" cy="52" rx="3.4" ry="4.6" fill="#2b2a33"/><circle cx="49.4" cy="50.6" r="1.8" fill="#fff"/><circle cx="64" cy="49.8" r="1.6" fill="#fff"/><ellipse cx="38" cy="60" rx="3.5" ry="2" fill="#ff8a80" opacity=".7"/><path d="M58 63 Q63 66 68 63" stroke="${T.o}" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M62 64.3 L63 66.4 L64 64.3" fill="#fff"/>`;
+ }else{ // 長大：側身站立、長脖子、翅膀、噴火
+  const big=L>=8;
+  if(L>=6)g+=big?`<path d="M54 56 L64 24 L94 6 C88 16 92 22 96 26 C88 26 86 32 88 38 C80 36 76 42 76 48 C70 46 66 52 64 58Z" ${W}/><path d="M54 56 L64 24 L94 6 M64 24 L96 26 M64 24 L88 38 M62 30 L76 48" stroke="${T.o}" stroke-width="1.3" fill="none"/>`
+   :`<path d="M54 58 L62 36 L80 28 C78 34 82 38 84 40 C78 40 76 46 74 50 C68 48 64 54 62 60Z" ${W}/><path d="M62 36 L80 28 M62 36 L84 40 M62 40 L74 50" stroke="${T.o}" stroke-width="1.1" fill="none"/>`;
+  g+=`<path d="M44 92 C30 102 12 100 8 86 C7 80 9 74 12 70 C13 80 20 90 40 84Z" ${B}/>`+flame(11,64,fr*.8,T.f[0],T.f[1],T.o);
+  g+=`<path d="M52 82 C58 84 62 92 60 100 L64 104 L52 105 L50 98Z" fill="${T.b2}" stroke="${T.o}" stroke-width="1.6" stroke-linejoin="round"/>`;
+  if(L>=9)g+=`<path d="M40 60 L32 56 L38 64Z M36 70 L27 68 L34 76Z M34 81 L25 81 L33 87Z M46 50 L40 44 L45 54Z" fill="${dark?T.f[1]:T.b2}" stroke="${T.o}" stroke-width="1" stroke-linejoin="round"/>`;
+  g+=`<path d="M48 50 C38 56 34 70 36 84 C38 96 46 100 54 98 C62 96 64 86 62 74 C61 64 58 56 58 50 C56 44 50 44 48 50Z" ${B}/>`;
+  g+=`<path d="M48 50 C40 58 37 70 38 84 C40 94 46 98 52 98 C44 92 42 78 44 64 C45 58 47 53 48 50Z" fill="${T.o}" opacity=".28"/><path d="M50 50 C47 54 46 58 46 62" stroke="#fff" stroke-width="1.6" opacity=".55" fill="none" stroke-linecap="round"/>`;
+  g+=`<path d="M56 52 C60 60 62 74 60 86 C58 94 52 98 47 96 C52 84 54 66 52 52Z" ${E}/><path d="M53 60 L58 60 M54 68 L60.5 68 M54 76 L61 76 M53 84 L60 84 M51 91 L58 90" stroke="${T.o}" stroke-width=".9" opacity=".55"/>`;
+  if(L>=10)g+=`<path d="M48 62 C54 58 60 60 62 64 L61 80 C56 86 50 84 46 80Z" fill="#ffd54f" stroke="#8a5a00" stroke-width="1.3" stroke-linejoin="round"/><path d="M54 66 L58 72 L54 78 L50 72Z" fill="${dark?"#29b6f6":"#e8383b"}" stroke="#8a5a00" stroke-width=".8"/>`;
+  g+=`<path d="M42 84 C34 86 30 96 34 102 L32 106 L48 106 L48 100 C50 94 48 88 42 84Z" ${B}/><path d="M32 106 L33 103 L35 106 L36.5 103 L38 106" fill="#fff" stroke="${T.o}" stroke-width=".7"/>`;
+  g+=`<path d="M56 60 C62 64 66 70 66 76 C66 78 68 80 70 79" stroke="${T.o}" stroke-width="7.5" fill="none" stroke-linecap="round"/><path d="M56 60 C62 64 66 70 66 76 C66 78 68 80 70 79" stroke="${T.b1}" stroke-width="4.6" fill="none" stroke-linecap="round"/><path d="M69 77 L73 77 M70 80 L73 81" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>`;
+  if(L>=6)g+=big?`<path d="M46 54 L34 22 L4 12 C10 22 8 30 4 36 C14 34 16 42 14 48 C22 44 26 50 26 58 C32 54 38 58 40 64Z" ${W}/><path d="M46 54 L34 22 L4 12 M34 22 L4 36 M34 22 L14 48 M36 30 L26 58" stroke="${T.o}" stroke-width="1.3" fill="none"/><circle cx="34" cy="22" r="1.8" fill="${T.hn}" stroke="${T.o}"/>`
+   :`<path d="M46 56 L36 34 L16 28 C20 34 18 38 16 42 C22 42 24 46 24 50 C30 48 34 54 38 62Z" ${W}/><path d="M46 56 L36 34 L16 28 M36 34 L16 42 M36 38 L24 50" stroke="${T.o}" stroke-width="1.1" fill="none"/>`;
+  g+=`<path d="M48 54 C46 44 50 34 58 30 L66 34 C62 40 60 48 60 56Z" ${B}/>`;
+  g+=`<path d="M58 22 C52 16 44 12 36 12 C42 16 48 22 52 30Z" fill="${T.hn}" stroke="${T.o}" stroke-width="1.3" stroke-linejoin="round"/><path d="M62 20 C60 13 55 8 48 6 C52 11 55 16 56 24Z" fill="${T.hn}" stroke="${T.o}" stroke-width="1.3" stroke-linejoin="round"/>`;
+  if(dark)g+=flame(40,12,4,T.f[0],T.f[1])+flame(49,7,3.2,T.f[0],T.f[1]);
+  const open=L>=7;
+  g+=open?`<path d="M64 36 C72 40 80 40 84 38 C82 43 74 46 66 44Z" ${B}/><path d="M68 39.5 L70 42 L72 39.8 M75 39.6 L76.5 42 L78 39.4" fill="#fff" stroke="${T.o}" stroke-width=".5"/>`:"";
+  g+=`<path d="M52 32 C52 22 60 16 68 18 C72 19 76 22 80 24 L88 28 C90 30 89 33 86 34 L74 36 C68 38 58 40 54 36Z" ${B}/><path d="M54 34 C58 39 66 38 74 36 L72 38 C64 40 57 40 54 36Z" fill="${T.o}" opacity=".3"/><path d="M58 22 C62 19 68 19 72 21" stroke="#fff" stroke-width="1.4" opacity=".6" fill="none" stroke-linecap="round"/><path d="M86 28.5 L87.5 30" stroke="${T.o}" stroke-width="1.2" stroke-linecap="round"/>`;
+  g+=open?`<path d="M74 35.8 L76 38 L77.6 35.5 M80 35 L81.5 37.2 L82.6 34.8" fill="#fff" stroke="${T.o}" stroke-width=".5"/>`:`<path d="M70 36 L84 33" stroke="${T.o}" stroke-width="1.2" stroke-linecap="round"/>`;
+  g+=`<path d="M62 26 C64 22 70 21 73 24 C71 28 65 29 62 26Z" fill="${T.eye}" stroke="${T.o}" stroke-width="1.1"/><ellipse cx="68.5" cy="25" rx="1.2" ry="2.4" fill="#111"/><circle cx="67.2" cy="23.8" r=".7" fill="#fff"/><path d="M60 22 L67 20.5 L75 22.5" stroke="${T.o}" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M56 31 L52 34 L57 34" fill="${T.hn}" stroke="${T.o}" stroke-width=".8"/>`;
+  if(open){const c2=T.f[1],c1=T.f[0],big2=L>=12?1.2:1;g+=`<g transform="translate(84 40) scale(${big2}) translate(-84 -40)"><path d="M83 40 C88 33 94 32 99 30 C96 35 99 38 100 40 C98 44 99 47 100 52 C94 50 88 48 83 42Z" fill="${c2}" stroke="${T.o}" stroke-width=".8"/><path d="M84 40.5 C88 37 92 36 96 35 C94 39 95 42 96 46 C92 45 88 44 84 41.5Z" fill="${c1}"/></g>`}
+  if(L>=12)g+=`<path d="M57 19 L58 9 L62 14 L65 6 L68 14 L72 9 L72 19Z" fill="#ffd21f" stroke="#8a5a00" stroke-width="1" stroke-linejoin="round"/><circle cx="65" cy="15" r="1.6" fill="#29b6f6"/>`+star(92,14,3.5,"#80deea")+star(16,46,3,"#80deea")+star(86,62,2.5,"#80deea");
+ }
+ const k=L==1?.62:L<=4?.7+L*.03:.84+(L-5)*.02;
  let inner=`<g transform="translate(50 108) scale(${k.toFixed(3)}) translate(-50 -108)">${g}</g>`;
- if(L==1)inner+=`<path d="M24 82 L30 76 L36 83 L43 75 L50 83 L57 75 L64 83 L70 76 L76 82 Q76 108 50 108 Q24 108 24 82Z" fill="#fff3e0" stroke="#ffcc80" stroke-width="2"/><circle cx="38" cy="96" r="4" fill="#ef5350"/><circle cx="60" cy="98" r="5" fill="#ef5350"/>`;
- return `<svg viewBox="0 -10 100 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="50" cy="108" rx="22" ry="4" fill="#000" opacity=".12"/>${inner}</svg>`;
+ if(L==1)inner+=`<path d="M24 84 L30 77 L36 85 L43 76 L50 84 L57 76 L64 84 L70 77 L76 84 C76 100 66 108 50 108 C34 108 24 100 24 84Z" fill="url(#dgegg1)" stroke="#8a5a2b" stroke-width="1.8" stroke-linejoin="round"/><path d="M30 96 L38 92 L44 98 L50 93 L56 99 L62 93 L70 97" stroke="#e8453c" stroke-width="3" fill="none" stroke-linejoin="round"/>`;
+ return SV(`<defs><radialGradient id="dgegg1" cx=".35" cy=".2" r=".9"><stop offset="0" stop-color="#fffdf7"/><stop offset="1" stop-color="#f3d9b0"/></radialGradient></defs>${defs}<ellipse cx="50" cy="108" rx="24" ry="4" fill="#000" opacity=".15"/>${inner}`);
 }
 function avatar(g,o,lv){
  if(o=="dragon")return dragon(lv==null?(st().d||0):lv);
