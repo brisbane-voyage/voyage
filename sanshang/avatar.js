@@ -24,7 +24,7 @@ const arms=c=>`<path d="M38 66 L30 84" stroke="${c}" stroke-width="7" stroke-lin
 // 噴火龍（原創）：12 套衣服收集完後解鎖（Lv.0 龍蛋），之後每過一關升一級，最高 Lv.12
 const DN=["龍蛋","破殼寶寶","小火龍","尾巴火焰","長出小角","長高了","長出翅膀","噴出火焰","翡翠龍","冰晶龍","黃金龍","紫晶龍","黑焰龍王"],DMAX=12;
 const flame=(x,y,r,c1,c2,o)=>`<path d="M${x} ${y+r} C${x-r*1.1} ${y+r*.8} ${x-r*.9} ${y-r*.3} ${x-r*.35} ${y-r*.7} C${x-r*.4} ${y-r*1.2} ${x-r*.1} ${y-r*1.6} ${x+r*.1} ${y-r*2} C${x+r*.3} ${y-r*1.3} ${x+r*.9} ${y-r*1} ${x+r*.8} ${y-r*.2} C${x+r*1.1} ${y+r*.3} ${x+r*.7} ${y+r} ${x} ${y+r}Z" fill="${c2}" stroke="${o||"none"}" stroke-width="1"/><path d="M${x} ${y+r*.8} C${x-r*.6} ${y+r*.6} ${x-r*.5} ${y} ${x-r*.15} ${y-r*.4} C${x} ${y-r*.8} ${x+r*.1} ${y-r*1} ${x+r*.15} ${y-r*1.2} C${x+r*.5} ${y-r*.5} ${x+r*.55} ${y+r*.2} ${x} ${y+r*.8}Z" fill="${c1}"/>`;
-function dragon(L){
+function dragon(L,part){
  L=Math.max(0,Math.min(DMAX,L|0));
  const SV=x=>`<svg viewBox="0 -10 100 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${x}</svg>`;
  if(L==0)return SV(`<defs><radialGradient id="dgegg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fffdf7"/><stop offset="1" stop-color="#f3d9b0"/></radialGradient></defs><ellipse cx="50" cy="108" rx="24" ry="4" fill="#000" opacity=".15"/><path d="M50 44 C66 44 75 66 75 82 C75 98 64 107 50 107 C36 107 25 98 25 82 C25 66 34 44 50 44Z" fill="url(#dgegg)" stroke="#8a5a2b" stroke-width="1.8"/><path d="M33 70 L40 66 L44 72 L50 67 L56 73 L61 67 L67 71" stroke="#e8453c" stroke-width="4" fill="none" stroke-linejoin="round"/><path d="M30 88 L38 84 L44 90 L50 85 L56 91 L62 85 L70 89" stroke="#e8453c" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M57 50 L54 57 L58 60" stroke="#8a5a2b" stroke-width="1.4" fill="none"/><ellipse cx="40" cy="58" rx="4" ry="7" fill="#fff" opacity=".7" transform="rotate(25 40 58)"/>${star(78,52,4,"#ffd21f")}${star(22,66,3,"#ffd21f")}`);
@@ -38,7 +38,7 @@ function dragon(L){
   r:{b1:"#ff7a45",b2:"#d4251c",be1:"#fff3c4",be2:"#ffc46b",w1:"#ffe082",w2:"#ff8f00",o:"#5a1a10",f:["#fff59d","#ff6d00"],eye:"#ffca28",hn:"#fff3dc"}}[id];
  const defs=`<defs><linearGradient id="dgb${id}" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="${T.b1}"/><stop offset="1" stop-color="${T.b2}"/></linearGradient><linearGradient id="dge${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.be1}"/><stop offset="1" stop-color="${T.be2}"/></linearGradient><linearGradient id="dgw${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${T.w1}"/><stop offset="1" stop-color="${T.w2}"/></linearGradient></defs>`;
  const B=`fill="url(#dgb${id})" stroke="${T.o}" stroke-width="1.6" stroke-linejoin="round"`,E=`fill="url(#dge${id})" stroke="${T.o}" stroke-width="1.2" stroke-linejoin="round"`,W=`fill="url(#dgw${id})" stroke="${T.o}" stroke-width="1.6" stroke-linejoin="round"`;
- let g="";const fr=2.5+L*.55;
+ let g="",cut=-1;const fr=2.5+L*.55;
  if(L<=4){ // 寶寶：圓滾滾、大眼睛、尾巴有火
   g+=`<path d="M38 96 C28 102 18 98 15 88 C20 92 28 92 36 88Z" ${B}/>`+flame(15,82,fr,T.f[0],T.f[1],T.o);
   g+=`<path d="M36 100 C32 92 34 76 42 70 C48 66 58 66 62 72 C68 80 68 94 62 100 C56 106 42 106 36 100Z" ${B}/><path d="M36 99 C33 92 34 80 40 72 C38 82 39 94 44 104 C40 103 37 102 36 99Z" fill="${T.o}" opacity=".25"/><path d="M44 74 C50 72 56 74 58 80 C60 88 58 96 54 100 C50 102 46 102 44 98 C42 90 42 80 44 74Z" ${E}/><path d="M44 82 Q51 84 58 82 M43 90 Q51 92 59 90" stroke="${T.o}" stroke-width=".8" fill="none" opacity=".5"/>`;
@@ -61,6 +61,7 @@ function dragon(L){
   g+=`<path d="M56 60 C62 64 66 70 66 76 C66 78 68 80 70 79" stroke="${T.o}" stroke-width="7.5" fill="none" stroke-linecap="round"/><path d="M56 60 C62 64 66 70 66 76 C66 78 68 80 70 79" stroke="${T.b1}" stroke-width="4.6" fill="none" stroke-linecap="round"/><path d="M69 77 L73 77 M70 80 L73 81" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>`;
   if(L>=6)g+=big?`<path d="M46 54 L34 22 L4 12 C10 22 8 30 4 36 C14 34 16 42 14 48 C22 44 26 50 26 58 C32 54 38 58 40 64Z" ${W}/><path d="M46 54 L34 22 L4 12 M34 22 L4 36 M34 22 L14 48 M36 30 L26 58" stroke="${T.o}" stroke-width="1.3" fill="none"/><circle cx="34" cy="22" r="1.8" fill="${T.hn}" stroke="${T.o}"/>`
    :`<path d="M46 56 L36 34 L16 28 C20 34 18 38 16 42 C22 42 24 46 24 50 C30 48 34 54 38 62Z" ${W}/><path d="M46 56 L36 34 L16 28 M36 34 L16 42 M36 38 L24 50" stroke="${T.o}" stroke-width="1.1" fill="none"/>`;
+  cut=g.length;
   g+=`<path d="M48 54 C46 44 50 34 58 30 L66 34 C62 40 60 48 60 56Z" ${B}/>`;
   g+=`<path d="M58 22 C52 16 44 12 36 12 C42 16 48 22 52 30Z" fill="${T.hn}" stroke="${T.o}" stroke-width="1.3" stroke-linejoin="round"/><path d="M62 20 C60 13 55 8 48 6 C52 11 55 16 56 24Z" fill="${T.hn}" stroke="${T.o}" stroke-width="1.3" stroke-linejoin="round"/>`;
   if(dark)g+=flame(40,12,4,T.f[0],T.f[1])+flame(49,7,3.2,T.f[0],T.f[1]);
@@ -73,9 +74,10 @@ function dragon(L){
   if(L>=12)g+=`<path d="M57 19 L58 9 L62 14 L65 6 L68 14 L72 9 L72 19Z" fill="#ffd21f" stroke="#8a5a00" stroke-width="1" stroke-linejoin="round"/><circle cx="65" cy="15" r="1.6" fill="#29b6f6"/>`+star(92,14,3.5,"#80deea")+star(16,46,3,"#80deea")+star(86,62,2.5,"#80deea");
  }
  const k=L==1?.62:L<=4?.7+L*.03:.84+(L-5)*.02;
+ if(part&&cut>=0)g=part=="back"?g.slice(0,cut):g.slice(cut);
  let inner=`<g transform="translate(50 108) scale(${k.toFixed(3)}) translate(-50 -108)">${g}</g>`;
  if(L==1)inner+=`<path d="M24 84 L30 77 L36 85 L43 76 L50 84 L57 76 L64 84 L70 77 L76 84 C76 100 66 108 50 108 C34 108 24 100 24 84Z" fill="url(#dgegg1)" stroke="#8a5a2b" stroke-width="1.8" stroke-linejoin="round"/><path d="M30 96 L38 92 L44 98 L50 93 L56 99 L62 93 L70 97" stroke="#e8453c" stroke-width="3" fill="none" stroke-linejoin="round"/>`;
- return SV(`<defs><radialGradient id="dgegg1" cx=".35" cy=".2" r=".9"><stop offset="0" stop-color="#fffdf7"/><stop offset="1" stop-color="#f3d9b0"/></radialGradient></defs>${defs}<ellipse cx="50" cy="108" rx="24" ry="4" fill="#000" opacity=".15"/>${inner}`);
+ return SV(`<defs><radialGradient id="dgegg1" cx=".35" cy=".2" r=".9"><stop offset="0" stop-color="#fffdf7"/><stop offset="1" stop-color="#f3d9b0"/></radialGradient></defs>${defs}${part=="front"?"":`<ellipse cx="50" cy="108" rx="24" ry="4" fill="#000" opacity=".15"/>`}${inner}`);
 }
 function avatar(g,o,lv){
  if(o=="dragon")return dragon(lv==null?(st().d||0):lv);
@@ -151,11 +153,14 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 function name(){return (st().n||"").trim()}
 // 人物＋噴火龍：Lv.0–4 帶著龍蛋／小龍；Lv.5 起騎在龍背上
 const place=(svg,x,y,sc,vh=128)=>svg.replace('viewBox="0 -10 100 128"',`x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(100*sc).toFixed(1)}" height="${(vh*sc).toFixed(1)}" viewBox="0 -10 100 ${vh}"`);
+const OL=(id,r)=>`<filter id="${id}" x="-15%" y="-15%" width="130%" height="130%"><feMorphology in="SourceAlpha" operator="dilate" radius="${r}" result="d"/><feFlood flood-color="#3b2a22"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
 function ride(g,o,L){
- const kid=avatar(g,o),dr=dragon(L);let inner;
- if(L<5)inner=place(kid,-6,16,.78)+place(dr,47,43,.55);
- else{const k=.84+(L-5)*.02,sx=50-10*k,sy=108-45*k,sc=.46;
-  inner=place(dr,0,0,1)+`<path d="M${sx-9} ${sy-1} Q${sx} ${sy-5} ${sx+9} ${sy-1} L${sx+8} ${sy+5} Q${sx} ${sy+8} ${sx-8} ${sy+5}Z" fill="#8d4a1c" stroke="#3e1f0a" stroke-width="1"/><path d="M${sx-1} ${sy+6} L${sx-2} ${sy+16}" stroke="#3e1f0a" stroke-width="1.4"/>`+place(kid,sx-50*sc,sy-100*sc,sc,106)}
+ const kid=avatar(g,o),f=n=>n.toFixed(1);let inner;
+ if(L<5)inner=`<defs>${OL("kolb",.9)}</defs><g filter="url(#kolb)">${place(kid,-6,16,.78)}</g>`+place(dragon(L),47,43,.55);
+ else{const k=.84+(L-5)*.02,W=(x,y)=>[50+(x-50)*k,108-(108-y)*k],[sx,sy]=W(41,62),sc=.44,kx=sx-50*sc,ky=sy-96*sc;
+  const blanket=`<path d="M${f(sx-10)} ${f(sy-3)} Q${f(sx)} ${f(sy-6)} ${f(sx+10)} ${f(sy-3)} L${f(sx+9)} ${f(sy+12)} Q${f(sx+4.5)} ${f(sy+14)} ${f(sx)} ${f(sy+12)} Q${f(sx-4.5)} ${f(sy+14)} ${f(sx-9)} ${f(sy+12)}Z" fill="#1565c0" stroke="#0d2c54" stroke-width="1" stroke-linejoin="round"/><path d="M${f(sx-9)} ${f(sy+10)} Q${f(sx-4.5)} ${f(sy+12)} ${f(sx)} ${f(sy+10)} Q${f(sx+4.5)} ${f(sy+12)} ${f(sx+9)} ${f(sy+10)}" stroke="#ffd54f" stroke-width="1.6" fill="none"/>`;
+  const saddle=`<path d="M${f(sx-11)} ${f(sy-9)} Q${f(sx-9)} ${f(sy-2)} ${f(sx)} ${f(sy-1)} Q${f(sx+9)} ${f(sy-2)} ${f(sx+11)} ${f(sy-9)} Q${f(sx+13)} ${f(sy-1)} ${f(sx+8)} ${f(sy+3)} Q${f(sx)} ${f(sy+5)} ${f(sx-8)} ${f(sy+3)} Q${f(sx-13)} ${f(sy-1)} ${f(sx-11)} ${f(sy-9)}Z" fill="#8d4a1c" stroke="#3e1f0a" stroke-width="1" stroke-linejoin="round"/>`;
+  inner=`<defs>${OL("kolr",.75)}</defs>`+place(dragon(L,"back"),0,0,1)+blanket+saddle+`<g filter="url(#kolr)">${place(kid,kx,ky,sc)}</g>`+place(dragon(L,"front"),0,0,1)}
  return `<svg viewBox="0 -10 100 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
 }
 function me(){const s=st(),g=s.g||"g";return s.m?ride(g,s.o,s.d):avatar(g,s.o)}
