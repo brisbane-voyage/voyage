@@ -79,7 +79,30 @@ function dragon(L,part){
  if(L==1)inner+=`<path d="M24 84 L30 77 L36 85 L43 76 L50 84 L57 76 L64 84 L70 77 L76 84 C76 100 66 108 50 108 C34 108 24 100 24 84Z" fill="url(#dgegg1)" stroke="#8a5a2b" stroke-width="1.8" stroke-linejoin="round"/><path d="M30 96 L38 92 L44 98 L50 93 L56 99 L62 93 L70 97" stroke="#e8453c" stroke-width="3" fill="none" stroke-linejoin="round"/>`;
  return SV(`<defs><radialGradient id="dgegg1" cx=".35" cy=".2" r=".9"><stop offset="0" stop-color="#fffdf7"/><stop offset="1" stop-color="#f3d9b0"/></radialGradient></defs>${defs}${part=="front"?"":`<ellipse cx="50" cy="108" rx="24" ry="4" fill="#000" opacity=".15"/>`}${inner}`);
 }
-function avatar(g,o,lv){
+// 第三階段：噴火龍變成龍王後，每過一關得到一把武器（原創），拿在人物右手
+const WN=["木劍","鐵劍","弓箭","長槍","戰斧","魔法杖","雷電鎚","冰霜劍","火焰劍","星星權杖","彩虹弓","傳說聖劍"],WMAX=12,WO="#3b2a22";
+const blade=(c1,c2,len=36,w=3.2)=>`<path d="M${-w} -6 L${-w} ${-len} L0 ${-len-6} L${w} ${-len} L${w} -6Z" fill="${c1}" stroke="${WO}" stroke-width="1.1" stroke-linejoin="round"/><path d="M0 -7 L0 ${-len-3}" stroke="${c2}" stroke-width="1.3"/>`;
+const hilt=(gc="#ffd54f",gw=7)=>`<rect x="${-gw}" y="-8" width="${gw*2}" height="3.4" rx="1.5" fill="${gc}" stroke="${WO}" stroke-width="1"/><rect x="-1.6" y="-5" width="3.2" height="9" rx="1" fill="#6d3b1a" stroke="${WO}" stroke-width=".8"/><circle cx="0" cy="5.5" r="2.2" fill="${gc}" stroke="${WO}" stroke-width=".8"/>`;
+function weapon(i){
+ switch(i){
+ case 0:return `<path d="M-2.8 -6 L-2.8 -30 Q0 -36 2.8 -30 L2.8 -6Z" fill="#d7a26a" stroke="${WO}" stroke-width="1.1"/><path d="M-1 -10 L-1 -28" stroke="#b07a45" stroke-width=".9"/>`+hilt("#a1683a",6);
+ case 1:return blade("#eef2f5","#b0bec5")+hilt();
+ case 2:return `<path d="M-2 -28 Q14 -1 -2 26" stroke="#8d5524" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M-2 -28 Q14 -1 -2 26" stroke="${WO}" stroke-width="5" fill="none" opacity=".25"/><path d="M-2 -28 L-2 26" stroke="#fff" stroke-width=".8"/><path d="M-8 6 L18 -10" stroke="#6d3b1a" stroke-width="1.6"/><path d="M18 -10 L13 -11 L15 -6Z" fill="#cfd8dc" stroke="${WO}" stroke-width=".8"/><path d="M-8 6 L-11 3 M-8 6 L-10 9" stroke="#e53935" stroke-width="1.6"/>`;
+ case 3:return `<path d="M0 10 L0 -44" stroke="${WO}" stroke-width="4" stroke-linecap="round"/><path d="M0 10 L0 -44" stroke="#a1683a" stroke-width="2.4" stroke-linecap="round"/><path d="M-3.5 -44 L0 -58 L3.5 -44 L0 -41Z" fill="#eef2f5" stroke="${WO}" stroke-width="1" stroke-linejoin="round"/><path d="M-3 -41 Q-6 -36 -3 -33 M3 -41 Q6 -36 3 -33 M0 -41 L0 -33" stroke="#e53935" stroke-width="1.8" fill="none"/>`;
+ case 4:return `<path d="M0 10 L0 -36" stroke="${WO}" stroke-width="4" stroke-linecap="round"/><path d="M0 10 L0 -36" stroke="#8d5524" stroke-width="2.4" stroke-linecap="round"/><path d="M1 -34 Q16 -44 18 -28 Q16 -14 1 -22Z" fill="#dfe6ea" stroke="${WO}" stroke-width="1.1" stroke-linejoin="round"/><path d="M14 -40 Q19 -28 14 -16" stroke="#fff" stroke-width="1.2" fill="none"/><path d="M-1 -32 L-7 -29 L-1 -25Z" fill="#b0bec5" stroke="${WO}" stroke-width=".8"/>`;
+ case 5:return `<path d="M0 10 L0 -36" stroke="${WO}" stroke-width="4" stroke-linecap="round"/><path d="M0 10 L0 -36" stroke="#7e57c2" stroke-width="2.4" stroke-linecap="round"/><path d="M-5 -36 Q0 -32 5 -36 L4 -40 L-4 -40Z" fill="#ffd54f" stroke="${WO}" stroke-width=".8"/><circle cx="0" cy="-44" r="9" fill="#80deea" opacity=".35"/><circle cx="0" cy="-44" r="5.5" fill="#4dd0e1" stroke="${WO}" stroke-width="1"/><circle cx="-1.8" cy="-46" r="1.6" fill="#fff"/>`+star(9,-52,2.5,"#fff59d")+star(-9,-40,2,"#fff59d");
+ case 6:return `<path d="M0 10 L0 -26" stroke="${WO}" stroke-width="4" stroke-linecap="round"/><path d="M0 10 L0 -26" stroke="#8d5524" stroke-width="2.4" stroke-linecap="round"/><rect x="-11" y="-38" width="22" height="13" rx="2.5" fill="#90a4ae" stroke="${WO}" stroke-width="1.1"/><path d="M-11 -34 L11 -34" stroke="#cfd8dc" stroke-width="1.2"/><path d="M2 -37 L-3 -31 L1 -31 L-2 -26 L4 -33 L0 -33Z" fill="#ffeb3b" stroke="#f57f17" stroke-width=".6"/><path d="M13 -42 L17 -46 M15 -36 L20 -37 M-13 -42 L-17 -46" stroke="#ffeb3b" stroke-width="1.4" stroke-linecap="round"/>`;
+ case 7:return `<path d="M-3.2 -6 L-3.2 -38 L0 -46 L3.2 -38 L3.2 -6Z" fill="#b3e5fc" stroke="#0d3550" stroke-width="1.1" stroke-linejoin="round"/><path d="M0 -8 L0 -42" stroke="#fff" stroke-width="1.3"/><path d="M-3 -18 L-7 -21 L-3 -23 M3 -28 L7 -31 L3 -33" stroke="#e1f5fe" stroke-width="1" fill="#b3e5fc"/><path d="M-8 -6.5 L8 -6.5 M-6 -9.5 L-8 -4 M6 -9.5 L8 -4" stroke="#4fc3f7" stroke-width="2.4" stroke-linecap="round"/>`+hilt("#81d4fa",0).replace(/<rect x="0"[^>]*>/,"")+star(7,-44,2.2,"#e1f5fe");
+ case 8:return `<path d="M-3.4 -6 L-3.4 -36 L0 -44 L3.4 -36 L3.4 -6Z" fill="#ff7043" stroke="#5a1a10" stroke-width="1.1" stroke-linejoin="round"/><path d="M0 -8 L0 -40" stroke="#ffeb3b" stroke-width="1.6"/><path d="M-3.4 -12 Q-9 -18 -5 -24 Q-8 -30 -3.4 -32 M3.4 -16 Q9 -22 5 -28 Q8 -34 3.4 -36" stroke="#ff6d00" stroke-width="1.4" fill="#ffab40"/><path d="M0 -44 Q-5 -50 -1 -56 Q0 -51 3 -53 Q5 -48 0 -44Z" fill="#ffca28" stroke="#ff6d00" stroke-width=".8"/>`+hilt("#e53935");
+ case 9:return `<path d="M0 10 L0 -34" stroke="${WO}" stroke-width="4" stroke-linecap="round"/><path d="M0 10 L0 -34" stroke="#ffd54f" stroke-width="2.4" stroke-linecap="round"/><circle cx="0" cy="-42" r="11" fill="#fff59d" opacity=".35"/><circle cx="0" cy="-42" r="8" fill="none" stroke="#ffd54f" stroke-width="1.6"/>`+star(0,-42,8,"#ffd21f","#8a5a00")+`<circle cx="0" cy="-42" r="1.8" fill="#ff4081"/>`;
+ case 10:return ["#e53935","#ff9800","#ffeb3b","#43a047","#1e88e5","#8e24aa"].map((c,k)=>`<path d="M${-2+k*.9} -28 Q${14+k*.9} -1 ${-2+k*.9} 26" stroke="${c}" stroke-width="1.2" fill="none"/>`).join("")+`<path d="M-2 -28 L-2 26" stroke="#fff" stroke-width=".8"/><path d="M-8 6 L19 -11" stroke="#fff" stroke-width="1.6"/><path d="M19 -11 L13 -12 L16 -6Z" fill="#ff80ab" stroke="${WO}" stroke-width=".8"/>`+star(-6,-24,2.4,"#fff59d")+star(16,18,2,"#fff59d");
+ default:return `<path d="M0 -26 L0 -66" stroke="#fffde7" stroke-width="16" opacity=".35" stroke-linecap="round"/><path d="M-4 -6 L-4 -46 L0 -56 L4 -46 L4 -6Z" fill="#fffde7" stroke="#8a5a00" stroke-width="1.2" stroke-linejoin="round"/><path d="M0 -8 L0 -50" stroke="#ffd54f" stroke-width="1.6"/><path d="M-4 -8 Q-14 -14 -16 -22 Q-10 -16 -4 -14Z M4 -8 Q14 -14 16 -22 Q10 -16 4 -14Z" fill="#ffd54f" stroke="#8a5a00" stroke-width=".9"/><circle cx="0" cy="-8" r="3" fill="#29b6f6" stroke="#8a5a00" stroke-width=".8"/>`+hilt("#ffd54f",5)+star(9,-52,2.6,"#fff59d")+star(-9,-38,2,"#fff59d");
+ }
+}
+const WR=[18,15,0,8,14,10,12,15,15,10,0,12];
+const wpn=(i,l)=>`<g transform="${l?"translate(29.5 87) scale(-1 1)":"translate(70.5 87)"} rotate(${WR[i]})">${weapon(i)}</g>`;
+const wicon=i=>`<svg viewBox="-24 -66 48 78" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${weapon(i)}</svg>`;
+function avatar(g,o,lv,w,wl){
  if(o=="dragon")return dragon(lv==null?(st().d||0):lv);
  const girl=g=="g",H=HAIR[girl?"g":"b"];
  let back="",lower="",body="",arm=arms("#4f8ef7"),under="",over="",top="",prop="",hair=true,pig=girl,bow="#ff6b9d";
@@ -142,10 +165,11 @@ function avatar(g,o,lv){
  const face=`<ellipse cx="41" cy="44" rx="3" ry="3.6" fill="#2b2a33"/><ellipse cx="59" cy="44" rx="3" ry="3.6" fill="#2b2a33"/><circle cx="42.1" cy="42.7" r="1.1" fill="#fff"/><circle cx="60.1" cy="42.7" r="1.1" fill="#fff"/><ellipse cx="34.5" cy="51" rx="4" ry="2.4" fill="#ff9aa2" opacity=".65"/><ellipse cx="65.5" cy="51" rx="4" ry="2.4" fill="#ff9aa2" opacity=".65"/><path d="M45 52 Q50 57 55 52" stroke="#c2185b" stroke-width="2" fill="none" stroke-linecap="round"/>`+(girl?`<path d="M37 40 L35 38 M63 40 L65 38" stroke="#2b2a33" stroke-width="1.2" stroke-linecap="round"/>`:"");
  const fringe=!hair?"":girl?`<path d="M25 42 Q23 14 50 14 Q77 14 75 42 Q72 27 62 25 Q56 31 50 26 Q44 31 38 25 Q28 27 25 42Z" fill="${H}"/>`:`<path d="M25 41 Q24 15 50 15 Q76 15 75 41 Q70 29 60 28 Q56 33 48 30 Q40 33 35 29 Q29 32 25 41Z" fill="${H}"/>`;
  const pigs=pig&&hair?`<circle cx="23" cy="46" r="8" fill="${H}"/><circle cx="77" cy="46" r="8" fill="${H}"/><path d="M26 35 L21 31 L21 39Z M26 35 L31 31 L31 39Z M74 35 L69 31 L69 39Z M74 35 L79 31 L79 39Z" fill="${bow}"/>`:"";
+ if(w!=null&&w>=0)prop=wpn(w,wl);
  return `<svg viewBox="0 -10 100 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${back}${hairBack}${lower}${body}${arm}${pigs}${head}${under}${face}${fringe}${over}${top}${prop}</svg>`;
 }
 const KEY="ww1:av";
-function st(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}s=s||{};s.g=s.g||null;s.o=s.o||"casual";s.got=s.got||["casual"];s.pass=s.pass||0;if(s.d==null||isNaN(s.d))s.d=-1;if(s.o=="dragon"){s.o="casual";s.m=true}s.m=!!s.m&&s.d>=0;return s}
+function st(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}s=s||{};s.g=s.g||null;s.o=s.o||"casual";s.got=s.got||["casual"];s.pass=s.pass||0;if(s.d==null||isNaN(s.d))s.d=-1;if(s.o=="dragon"){s.o="casual";s.m=true}s.m=!!s.m&&s.d>=0;s.w=s.w|0;if(s.wo==null||s.wo>=s.w)s.wo=s.w-1;return s}
 function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
 const dname=L=>`噴火龍 Lv.${L}・${DN[L]}`;
 const oname=(o,g)=>{if(o=="dragon")return dname(Math.max(0,st().d));const x=OUT.find(y=>y.id==o)||OUT[0];return g=="b"&&x.nb?x.nb:x.n};
@@ -154,8 +178,8 @@ function name(){return (st().n||"").trim()}
 // 人物＋噴火龍：Lv.0–4 帶著龍蛋／小龍；Lv.5 起騎在龍背上
 const place=(svg,x,y,sc,vh=128)=>svg.replace('viewBox="0 -10 100 128"',`x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(100*sc).toFixed(1)}" height="${(vh*sc).toFixed(1)}" viewBox="0 -10 100 ${vh}"`);
 const OL=(id,r)=>`<filter id="${id}" x="-15%" y="-15%" width="130%" height="130%"><feMorphology in="SourceAlpha" operator="dilate" radius="${r}" result="d"/><feFlood flood-color="#3b2a22"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
-function ride(g,o,L){
- const kid=avatar(g,o),f=n=>n.toFixed(1);let inner;
+function ride(g,o,L,w){
+ const kid=avatar(g,o,null,w,L>=5),f=n=>n.toFixed(1);let inner;
  if(L<5)inner=`<defs>${OL("kolb",.9)}</defs><g filter="url(#kolb)">${place(kid,-6,16,.78)}</g>`+place(dragon(L),47,43,.55);
  else{const k=.84+(L-5)*.02,W=(x,y)=>[50+(x-50)*k,108-(108-y)*k],[sx,sy]=W(41,62),sc=.44,kx=sx-50*sc,ky=sy-96*sc;
   const blanket=`<path d="M${f(sx-10)} ${f(sy-3)} Q${f(sx)} ${f(sy-6)} ${f(sx+10)} ${f(sy-3)} L${f(sx+9)} ${f(sy+12)} Q${f(sx+4.5)} ${f(sy+14)} ${f(sx)} ${f(sy+12)} Q${f(sx-4.5)} ${f(sy+14)} ${f(sx-9)} ${f(sy+12)}Z" fill="#1565c0" stroke="#0d2c54" stroke-width="1" stroke-linejoin="round"/><path d="M${f(sx-9)} ${f(sy+10)} Q${f(sx-4.5)} ${f(sy+12)} ${f(sx)} ${f(sy+10)} Q${f(sx+4.5)} ${f(sy+12)} ${f(sx+9)} ${f(sy+10)}" stroke="#ffd54f" stroke-width="1.6" fill="none"/>`;
@@ -163,24 +187,28 @@ function ride(g,o,L){
   inner=`<defs>${OL("kolr",.75)}</defs>`+place(dragon(L,"back"),0,0,1)+blanket+saddle+`<g filter="url(#kolr)">${place(kid,kx,ky,sc)}</g>`+place(dragon(L,"front"),0,0,1)}
  return `<svg viewBox="0 -10 100 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
 }
-function me(){const s=st(),g=s.g||"g";return s.m?ride(g,s.o,s.d):avatar(g,s.o)}
+function me(){const s=st(),g=s.g||"g";return s.m?ride(g,s.o,s.d,s.wo):avatar(g,s.o,null,s.wo)}
 function drawMe(){const s=st(),el=document.getElementById("me");if(!el)return;el.innerHTML=me()+`<span>${name()?esc(name()):s.g?"換裝 👗":"選角色"}</span>`}
 function wardrobe(){
  const s=st(),g=s.g||"g",left=OUT.length-s.got.length;
  let ov=document.getElementById("ward");if(!ov){ov=document.createElement("div");ov.id="ward";document.body.appendChild(ov)}
  ov.innerHTML=`<div class="wbox"><div class="whead"><b>我的角色</b><button class="wx" data-w="x">✕</button></div>
- <div class="wbig">${me()}</div><div class="wname">${name()?esc(name())+"・":""}${oname(s.o,g)}${s.m?"＋"+DN[s.d]:""}</div>
+ <div class="wbig">${me()}</div><div class="wname">${name()?esc(name())+"・":""}${oname(s.o,g)}${s.m?"＋"+DN[s.d]:""}${s.wo>=0?"＋"+WN[s.wo]:""}</div>
  <label class="wnm">✏️ 我的名字<input id="wnm" maxlength="12" placeholder="寫上你的名字" value="${esc(s.n||"")}" autocomplete="off"></label>
  <div class="wsex"><button class="tab ${g=="b"?"on":""}" data-g="b">👦 男生</button><button class="tab ${g=="g"?"on":""}" data-g="g">👧 女生</button></div>
- <div class="wtip">${left?`每過一關（一輪拿到 ⭐⭐ 以上）就能得到一套新衣服！還有 ${left} 套等你收集`:s.d<0?"🎉 衣服全部收集完成！再過一關就能解鎖神祕夥伴！":s.d<DMAX?`🐉 繼續過關讓噴火龍升級！還差 ${DMAX-s.d} 級變成龍王`:"👑 噴火龍已經是龍王了！你好厲害！"}</div>
+ <div class="wtip">${left?`每過一關（一輪拿到 ⭐⭐ 以上）就能得到一套新衣服！還有 ${left} 套等你收集`:s.d<0?"🎉 衣服全部收集完成！再過一關就能解鎖神祕夥伴！":s.d<DMAX?`🐉 繼續過關讓噴火龍升級！還差 ${DMAX-s.d} 級變成龍王`:s.w<WMAX?`⚔️ 噴火龍已經是龍王了！繼續過關收集武器，還有 ${WMAX-s.w} 把`:"🏆 衣服、噴火龍、武器全部收集完成！你是英語大英雄！"}</div>
  <div class="wgrid">`+OUT.map(x=>{const have=s.got.includes(x.id);return `<button class="wit ${have?"":"lock"} ${s.o==x.id?"on":""}" data-o="${x.id}">${avatar(g,x.id)}<span>${have?oname(x.id,g):"🔒 ？？？"}</span></button>`}).join("")+`</div>
  <div class="sec" style="margin:4px 0 8px">🐉 神祕夥伴</div>
  <button class="wit wdr ${s.d<0?"lock":""} ${s.m?"on":""}" data-o="dragon">${dragon(s.d<0?6:s.d)}<span>${s.d<0?"🔒 收集完 12 套衣服就能解鎖":dname(s.d)+`<br><b class="wdt">${s.m?"✅ 一起出門中（點一下收起來）":s.d<5?"點一下：帶牠一起出門":"點一下：騎上噴火龍"}</b>`}</span>${s.d<0?"":`<span class="dlv">${Array.from({length:DMAX},(_,i)=>`<i class="${i<s.d?"on":""}"></i>`).join("")}</span>`}</button>
+ <div class="sec" style="margin:4px 0 8px">⚔️ 武器</div>
+ <div class="wgrid">`+WN.map((n,i)=>`<button class="wit wwp ${i<s.w?"":"lock"} ${s.wo==i?"on":""}" data-wp="${i}">${wicon(i)}<span>${i<s.w?n:"🔒 ？？？"}</span></button>`).join("")+`</div>
  <button class="go" data-w="x" style="width:100%">完成</button></div>`;
  ov.style.display="flex";
  const inp=ov.querySelector("#wnm");inp.oninput=()=>{const t=st();t.n=inp.value.slice(0,12);s.n=t.n;save(t);drawMe();ov.querySelector(".wname").textContent=(name()?name()+"・":"")+oname(t.o,t.g||"g")};
  ov.onclick=e=>{const b=e.target.closest("button");if(e.target==ov||(b&&b.dataset.w=="x")){if(!s.g){s.g=g;save(s)}ov.style.display="none";drawMe();return}if(!b)return;
   if(b.dataset.g){s.g=b.dataset.g;save(s);wardrobe();drawMe()}
+  else if(b.dataset.wp!=null&&+b.dataset.wp<s.w){const i=+b.dataset.wp;s.wo=s.wo==i?-1:i;save(s);wardrobe();drawMe()}
+  else if(b.dataset.wp!=null){const t=ov.querySelector(".wtip");t.textContent="噴火龍變成龍王之後，每過一關就能得到一把武器！";t.classList.remove("shake");void t.offsetWidth;t.classList.add("shake")}
   else if(b.dataset.o=="dragon"&&s.d>=0){s.m=!s.m;if(!s.g)s.g=g;save(s);wardrobe();drawMe()}
   else if(b.dataset.o=="dragon"){const t=ov.querySelector(".wtip");t.textContent="先把 12 套衣服收集完，就能解鎖神祕夥伴！";t.classList.remove("shake");void t.offsetWidth;t.classList.add("shake")}
   else if(b.dataset.o&&s.got.includes(b.dataset.o)){s.o=b.dataset.o;if(!s.g)s.g=g;save(s);wardrobe();drawMe()}
@@ -192,7 +220,11 @@ function gift(stars){
  const s=st();s.pass++;const nx=OUT.find(x=>!s.got.includes(x.id));
  if(!nx){
   const who=name()?esc(name())+" 的":"";
-  if(s.d>=DMAX){save(s);return ""}
+  if(s.d>=DMAX){
+   if(s.w>=WMAX){save(s);return ""}
+   const i=s.w++;save(s);
+   return `<div class="gift"><div class="gtitle">⚔️ ${who}過關獎勵：得到新武器！</div><div class="gav">${s.m?ride(s.g||"g",s.o,s.d,i):avatar(s.g||"g",s.o,null,i)}</div><div class="wname">${WN[i]}</div><div class="zh">${i+1<WMAX?`還有 ${WMAX-i-1} 把武器等你收集`:"🏆 全部武器收集完成！"}</div><button class="go" data-wear="w${i}">裝備上 ✨</button></div>`;
+  }
   s.d++;save(s);
   if(s.d==0)return `<div class="gift"><div class="gtitle">🎁 ${who}過關獎勵：解鎖神祕夥伴！</div><div class="gav">${dragon(0)}</div><div class="wname">噴火龍的蛋！</div><div class="zh">繼續過關，蛋就會孵化、一級一級長大喔</div><button class="go" data-wear="dragon">帶牠出門 ✨</button></div>`;
   return `<div class="gift"><div class="gtitle">⬆️ ${who}噴火龍升級了！</div><div class="gav">${ride(s.g||"g",s.o,s.d)}</div><div class="wname">${dname(s.d)}</div>${s.d==DMAX?`<div class="zh">👑 變成龍王了，太厲害了！</div>`:`<div class="zh">再升 ${DMAX-s.d} 級變成龍王</div>`}<button class="go" data-wear="dragon">${s.d<5?"帶牠出門 ✨":"騎上去 ✨"}</button></div>`;
@@ -200,7 +232,7 @@ function gift(stars){
  s.got.push(nx.id);save(s);const g=s.g||"g";
  return `<div class="gift"><div class="gtitle">🎁 ${name()?esc(name())+" 的":""}過關獎勵：得到新衣服！</div><div class="gav">${avatar(g,nx.id)}</div><div class="wname">${oname(nx.id,g)}</div><button class="go" data-wear="${nx.id}">馬上穿上 ✨</button></div>`;
 }
-document.addEventListener("click",e=>{const b=e.target.closest("[data-wear]");if(!b)return;const s=st();if(b.dataset.wear=="dragon")s.m=true;else s.o=b.dataset.wear;save(s);drawMe();b.textContent=b.dataset.wear=="dragon"?(s.d<5?"一起出門囉！":"騎上去了！"):"已經穿上了！";b.disabled=true});
-window.AV={avatar,dragon,ride,me,DN,OUT,wardrobe,gift,drawMe,state:st,name,esc};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-wear]");if(!b)return;const s=st(),v=b.dataset.wear,wp=/^w\d+$/.test(v);if(v=="dragon")s.m=true;else if(wp)s.wo=+v.slice(1);else s.o=v;save(s);drawMe();b.textContent=v=="dragon"?(s.d<5?"一起出門囉！":"騎上去了！"):wp?"裝備好了！":"已經穿上了！";b.disabled=true});
+window.AV={avatar,dragon,ride,me,DN,WN,weapon,wicon,OUT,wardrobe,gift,drawMe,state:st,name,esc};
 document.addEventListener("DOMContentLoaded",()=>{const el=document.getElementById("me");if(el)el.onclick=wardrobe;drawMe();if(!st().g)wardrobe()});
 })();
