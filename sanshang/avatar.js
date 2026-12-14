@@ -1,4 +1,4 @@
-// 原創角色換裝：avatar(性別, 衣服id) 產生 SVG；過關（一輪 ≥ 2 星）依序得到下一套衣服
+// 原創角色換裝：avatar(性別, 衣服id) 產生 SVG；過關（一輪 ≥ 2 星）依序得到下一套衣服；12 套收集完後解鎖噴火龍並逐級升級
 (function(){
 const SK="#ffd9b8",HAIR={b:"#4a2f1d",g:"#6b3a1f"};
 const OUT=[
@@ -21,7 +21,43 @@ const dress=(c,w=20,x="")=>`<path d="M38 62 Q50 58 62 62 L${50+w} 103 Q50 108 ${
 const legs=(p,s)=>`<rect x="41" y="88" width="7" height="16" rx="3" fill="${p}"/><rect x="52" y="88" width="7" height="16" rx="3" fill="${p}"/><ellipse cx="44" cy="105" rx="6" ry="3.5" fill="${s}"/><ellipse cx="56" cy="105" rx="6" ry="3.5" fill="${s}"/>`;
 const shoes=s=>`<ellipse cx="44" cy="105" rx="6" ry="3.5" fill="${s}"/><ellipse cx="56" cy="105" rx="6" ry="3.5" fill="${s}"/>`;
 const arms=c=>`<path d="M38 66 L30 84" stroke="${c}" stroke-width="7" stroke-linecap="round"/><path d="M62 66 L70 84" stroke="${c}" stroke-width="7" stroke-linecap="round"/><circle cx="29.5" cy="87" r="4" fill="${SK}"/><circle cx="70.5" cy="87" r="4" fill="${SK}"/>`;
-function avatar(g,o){
+// 噴火龍（原創）：12 套衣服收集完後解鎖（Lv.0 龍蛋），之後每過一關升一級，最高 Lv.12
+const DN=["龍蛋","破殼寶寶","小小龍","長出翅膀","小火花","背刺龍","大火球","紫焰龍","大翅膀","火焰尾巴","黃金鎧甲","黃金龍","噴火龍王"],DMAX=12;
+function dragon(L){
+ L=Math.max(0,Math.min(DMAX,L|0));
+ if(L==0)return `<svg viewBox="0 -10 100 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="50" cy="108" rx="24" ry="4" fill="#000" opacity=".12"/><ellipse cx="50" cy="76" rx="24" ry="31" fill="#fff3e0" stroke="#ffcc80" stroke-width="2"/><circle cx="40" cy="64" r="6" fill="#ef5350"/><circle cx="60" cy="80" r="7" fill="#ef5350"/><circle cx="45" cy="93" r="4" fill="#ef5350"/><circle cx="62" cy="59" r="3.5" fill="#ef5350"/><path d="M34 52 L40 57 L45 51 L50 56" stroke="#8d6e63" stroke-width="1.6" fill="none" stroke-linecap="round"/>${star(76,48,4,"#ffd21f")}${star(24,62,3,"#ffd21f")}</svg>`;
+ const T=L>=11?{b:"#ffb300",d:"#e08e00",w:"#ffe082",f:["#fff176","#ff7043"]}:L>=7?{b:"#7e57c2",d:"#5e35b1",w:"#b39ddb",f:["#80deea","#7c4dff"]}:{b:"#ef5350",d:"#c62828",w:"#ffab91",f:["#ffeb3b","#ff7043"]};
+ const belly="#ffe0a3";let g="";
+ // 翅膀
+ if(L>=8)g+=`<path d="M38 70 Q14 40 6 56 Q16 58 12 70 Q22 68 20 80 Q30 76 36 84Z" fill="${T.w}" stroke="${T.d}" stroke-width="1.5"/><path d="M62 70 Q86 40 94 56 Q84 58 88 70 Q78 68 80 80 Q70 76 64 84Z" fill="${T.w}" stroke="${T.d}" stroke-width="1.5"/>`;
+ else if(L>=3)g+=`<path d="M38 72 Q24 56 20 66 Q28 68 26 76 Q32 75 37 82Z" fill="${T.w}" stroke="${T.d}" stroke-width="1.2"/><path d="M62 72 Q76 56 80 66 Q72 68 74 76 Q68 75 63 82Z" fill="${T.w}" stroke="${T.d}" stroke-width="1.2"/>`;
+ // 尾巴
+ g+=`<path d="M36 94 Q18 100 16 86 Q22 92 34 86Z" fill="${T.b}"/>`;
+ g+=L>=9?`<path d="M17 88 Q6 80 12 68 Q14 76 18 74 Q16 82 22 84Z" fill="${T.f[1]}"/><path d="M17 86 Q12 80 15 74 Q17 80 20 81Z" fill="${T.f[0]}"/>`:`<path d="M17 87 L9 82 L15 92Z" fill="${T.d}"/>`;
+ // 背刺
+ if(L>=5)g+=`<path d="M32 46 L25 42 L31 52Z M30 58 L22 56 L30 65Z M31 70 L23 70 L32 78Z" fill="${T.d}"/>`;
+ // 身體、肚子、腳、手
+ g+=`<ellipse cx="50" cy="84" rx="19" ry="20" fill="${T.b}"/><ellipse cx="51" cy="88" rx="12" ry="14" fill="${belly}"/><path d="M42 82 Q51 85 60 82 M41 89 Q51 92 61 89 M43 96 Q51 99 59 96" stroke="#f4b860" stroke-width="1.3" fill="none"/>`;
+ if(L>=10)g+=`<path d="M39 78 Q51 72 63 78 L61 94 Q51 102 41 94Z" fill="#ffd54f" stroke="#e0a800" stroke-width="1.5"/><path d="M51 80 L55 86 L51 92 L47 86Z" fill="#e8383b"/>`;
+ g+=`<ellipse cx="41" cy="103" rx="7" ry="4.5" fill="${T.d}"/><ellipse cx="60" cy="103" rx="7" ry="4.5" fill="${T.d}"/><ellipse cx="35" cy="83" rx="4" ry="6" fill="${T.b}" transform="rotate(25 35 83)"/><ellipse cx="66" cy="83" rx="4" ry="6" fill="${T.b}" transform="rotate(-25 66 83)"/>`;
+ // 角
+ if(L>=2)g+=`<path d="M39 34 L33 20 L45 30Z M61 33 L68 19 L57 30Z" fill="#fff8e1" stroke="#d7b98a" stroke-width="1"/>`;
+ // 頭
+ g+=`<circle cx="50" cy="50" r="19" fill="${T.b}"/><ellipse cx="57" cy="58" rx="13" ry="8.5" fill="${T.b}"/><ellipse cx="58" cy="60" rx="10" ry="5.5" fill="${belly}"/><circle cx="62" cy="55" r="1.2" fill="${T.d}"/><circle cx="67" cy="55.5" r="1.2" fill="${T.d}"/>`;
+ g+=`<ellipse cx="43" cy="46" rx="4" ry="4.8" fill="#2b2a33"/><ellipse cx="56" cy="46" rx="4" ry="4.8" fill="#2b2a33"/><circle cx="44.4" cy="44.3" r="1.5" fill="#fff"/><circle cx="57.4" cy="44.3" r="1.5" fill="#fff"/><ellipse cx="38" cy="54" rx="3.5" ry="2" fill="#ff9aa2" opacity=".7"/><path d="M52 62 Q58 66 64 62" stroke="${T.d}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+ // 火
+ if(L>=12)g+=`<path d="M70 60 Q84 50 98 56 Q90 60 98 64 Q84 70 70 62Z" fill="#ff7043"/><path d="M71 60 Q82 55 92 58 Q84 61 92 63 Q82 66 71 62Z" fill="#ffeb3b"/><path d="M72 60.5 Q78 59 84 60 Q78 62 72 61.5Z" fill="#80deea"/>`;
+ else if(L>=6)g+=`<path d="M70 60 Q82 51 95 56 Q88 60 95 64 Q82 69 70 62Z" fill="${T.f[1]}"/><path d="M71 60 Q80 56 88 58.5 Q82 61 88 63 Q80 65 71 62Z" fill="${T.f[0]}"/>`;
+ else if(L>=4)g+=`<circle cx="74" cy="60" r="3" fill="${T.f[1]}"/><circle cx="80" cy="58" r="2.2" fill="${T.f[0]}"/><circle cx="84" cy="62" r="1.6" fill="${T.f[1]}"/>`;
+ // 皇冠
+ if(L>=12)g+=`<path d="M38 33 L41 21 L46 28 L50 18 L54 28 L59 21 L62 33Z" fill="#ffd21f" stroke="#e0a800" stroke-width="1"/><circle cx="50" cy="26" r="1.8" fill="#e8383b"/>`+star(86,30,4,"#ffd21f")+star(14,40,3,"#ffd21f");
+ const k=L==1?.62:.66+L*.03;
+ let inner=`<g transform="translate(50 108) scale(${k.toFixed(3)}) translate(-50 -108)">${g}</g>`;
+ if(L==1)inner+=`<path d="M24 82 L30 76 L36 83 L43 75 L50 83 L57 75 L64 83 L70 76 L76 82 Q76 108 50 108 Q24 108 24 82Z" fill="#fff3e0" stroke="#ffcc80" stroke-width="2"/><circle cx="38" cy="96" r="4" fill="#ef5350"/><circle cx="60" cy="98" r="5" fill="#ef5350"/>`;
+ return `<svg viewBox="0 -10 100 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="50" cy="108" rx="22" ry="4" fill="#000" opacity=".12"/>${inner}</svg>`;
+}
+function avatar(g,o,lv){
+ if(o=="dragon")return dragon(lv==null?(st().d||0):lv);
  const girl=g=="g",H=HAIR[girl?"g":"b"];
  let back="",lower="",body="",arm=arms("#4f8ef7"),under="",over="",top="",prop="",hair=true,pig=girl,bow="#ff6b9d";
  switch(o){
@@ -86,9 +122,10 @@ function avatar(g,o){
  return `<svg viewBox="0 -10 100 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${back}${hairBack}${lower}${body}${arm}${pigs}${head}${under}${face}${fringe}${over}${top}${prop}</svg>`;
 }
 const KEY="ww1:av";
-function st(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}s=s||{};s.g=s.g||null;s.o=s.o||"casual";s.got=s.got||["casual"];s.pass=s.pass||0;return s}
+function st(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}s=s||{};s.g=s.g||null;s.o=s.o||"casual";s.got=s.got||["casual"];s.pass=s.pass||0;if(s.d==null||isNaN(s.d))s.d=-1;return s}
 function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
-const oname=(o,g)=>{const x=OUT.find(y=>y.id==o)||OUT[0];return g=="b"&&x.nb?x.nb:x.n};
+const dname=L=>`噴火龍 Lv.${L}・${DN[L]}`;
+const oname=(o,g)=>{if(o=="dragon")return dname(Math.max(0,st().d));const x=OUT.find(y=>y.id==o)||OUT[0];return g=="b"&&x.nb?x.nb:x.n};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 function name(){return (st().n||"").trim()}
 function drawMe(){const s=st(),el=document.getElementById("me");if(!el)return;el.innerHTML=avatar(s.g||"g",s.o)+`<span>${name()?esc(name()):s.g?"換裝 👗":"選角色"}</span>`}
@@ -99,13 +136,17 @@ function wardrobe(){
  <div class="wbig">${avatar(g,s.o)}</div><div class="wname">${name()?esc(name())+"・":""}${oname(s.o,g)}</div>
  <label class="wnm">✏️ 我的名字<input id="wnm" maxlength="12" placeholder="寫上你的名字" value="${esc(s.n||"")}" autocomplete="off"></label>
  <div class="wsex"><button class="tab ${g=="b"?"on":""}" data-g="b">👦 男生</button><button class="tab ${g=="g"?"on":""}" data-g="g">👧 女生</button></div>
- <div class="wtip">${left?`每過一關（一輪拿到 ⭐⭐ 以上）就能得到一套新衣服！還有 ${left} 套等你收集`:"🎉 全部衣服都收集完成了！"}</div>
+ <div class="wtip">${left?`每過一關（一輪拿到 ⭐⭐ 以上）就能得到一套新衣服！還有 ${left} 套等你收集`:s.d<0?"🎉 衣服全部收集完成！再過一關就能解鎖神祕夥伴！":s.d<DMAX?`🐉 繼續過關讓噴火龍升級！還差 ${DMAX-s.d} 級變成龍王`:"👑 噴火龍已經是龍王了！你好厲害！"}</div>
  <div class="wgrid">`+OUT.map(x=>{const have=s.got.includes(x.id);return `<button class="wit ${have?"":"lock"} ${s.o==x.id?"on":""}" data-o="${x.id}">${avatar(g,x.id)}<span>${have?oname(x.id,g):"🔒 ？？？"}</span></button>`}).join("")+`</div>
+ <div class="sec" style="margin:4px 0 8px">🐉 神祕夥伴</div>
+ <button class="wit wdr ${s.d<0?"lock":""} ${s.o=="dragon"?"on":""}" data-o="dragon">${dragon(s.d<0?6:s.d)}<span>${s.d<0?"🔒 收集完 12 套衣服就能解鎖":dname(s.d)}</span>${s.d<0?"":`<span class="dlv">${Array.from({length:DMAX},(_,i)=>`<i class="${i<s.d?"on":""}"></i>`).join("")}</span>`}</button>
  <button class="go" data-w="x" style="width:100%">完成</button></div>`;
  ov.style.display="flex";
  const inp=ov.querySelector("#wnm");inp.oninput=()=>{const t=st();t.n=inp.value.slice(0,12);s.n=t.n;save(t);drawMe();ov.querySelector(".wname").textContent=(name()?name()+"・":"")+oname(t.o,t.g||"g")};
  ov.onclick=e=>{const b=e.target.closest("button");if(e.target==ov||(b&&b.dataset.w=="x")){if(!s.g){s.g=g;save(s)}ov.style.display="none";drawMe();return}if(!b)return;
   if(b.dataset.g){s.g=b.dataset.g;save(s);wardrobe();drawMe()}
+  else if(b.dataset.o=="dragon"&&s.d>=0){s.o="dragon";if(!s.g)s.g=g;save(s);wardrobe();drawMe()}
+  else if(b.dataset.o=="dragon"){const t=ov.querySelector(".wtip");t.textContent="先把 12 套衣服收集完，就能解鎖神祕夥伴！";t.classList.remove("shake");void t.offsetWidth;t.classList.add("shake")}
   else if(b.dataset.o&&s.got.includes(b.dataset.o)){s.o=b.dataset.o;if(!s.g)s.g=g;save(s);wardrobe();drawMe()}
   else if(b.dataset.o){const t=ov.querySelector(".wtip");t.textContent="這套還沒解鎖，再過一關試試看！";t.classList.remove("shake");void t.offsetWidth;t.classList.add("shake")}};
 }
@@ -113,11 +154,17 @@ function wardrobe(){
 function gift(stars){
  if(stars<2)return "";
  const s=st();s.pass++;const nx=OUT.find(x=>!s.got.includes(x.id));
- if(!nx){save(s);return ""}
+ if(!nx){
+  const who=name()?esc(name())+" 的":"";
+  if(s.d>=DMAX){save(s);return ""}
+  s.d++;save(s);
+  if(s.d==0)return `<div class="gift"><div class="gtitle">🎁 ${who}過關獎勵：解鎖神祕夥伴！</div><div class="gav">${dragon(0)}</div><div class="wname">噴火龍的蛋！</div><div class="zh">繼續過關，蛋就會孵化、一級一級長大喔</div><button class="go" data-wear="dragon">帶牠出門 ✨</button></div>`;
+  return `<div class="gift"><div class="gtitle">⬆️ ${who}噴火龍升級了！</div><div class="gav">${dragon(s.d)}</div><div class="wname">${dname(s.d)}</div>${s.d==DMAX?`<div class="zh">👑 變成龍王了，太厲害了！</div>`:`<div class="zh">再升 ${DMAX-s.d} 級變成龍王</div>`}<button class="go" data-wear="dragon">帶牠出門 ✨</button></div>`;
+ }
  s.got.push(nx.id);save(s);const g=s.g||"g";
  return `<div class="gift"><div class="gtitle">🎁 ${name()?esc(name())+" 的":""}過關獎勵：得到新衣服！</div><div class="gav">${avatar(g,nx.id)}</div><div class="wname">${oname(nx.id,g)}</div><button class="go" data-wear="${nx.id}">馬上穿上 ✨</button></div>`;
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-wear]");if(!b)return;const s=st();s.o=b.dataset.wear;save(s);drawMe();b.textContent="已經穿上了！";b.disabled=true});
-window.AV={avatar,OUT,wardrobe,gift,drawMe,state:st,name,esc};
+window.AV={avatar,dragon,DN,OUT,wardrobe,gift,drawMe,state:st,name,esc};
 document.addEventListener("DOMContentLoaded",()=>{const el=document.getElementById("me");if(el)el.onclick=wardrobe;drawMe();if(!st().g)wardrobe()});
 })();
