@@ -22,14 +22,19 @@ const legs=(p,s)=>`<rect x="41" y="88" width="7" height="16" rx="3" fill="${p}"/
 const shoes=s=>`<ellipse cx="44" cy="105" rx="6" ry="3.5" fill="${s}"/><ellipse cx="56" cy="105" rx="6" ry="3.5" fill="${s}"/>`;
 const arms=c=>`<path d="M38 66 L30 84" stroke="${c}" stroke-width="7" stroke-linecap="round"/><path d="M62 66 L70 84" stroke="${c}" stroke-width="7" stroke-linecap="round"/><circle cx="29.5" cy="87" r="4" fill="${SK}"/><circle cx="70.5" cy="87" r="4" fill="${SK}"/>`;
 // 噴火龍（原創）：12 套衣服收集完後解鎖（Lv.0 龍蛋），之後每過一關升一級，最高 Lv.12
-const DN=["龍蛋","破殼寶寶","小火龍","尾巴火焰","長出小角","長高了","長出翅膀","噴出火焰","大翅膀","背刺龍","黃金鎧甲","黑焰龍","黑焰龍王"],DMAX=12;
+const DN=["龍蛋","破殼寶寶","小火龍","尾巴火焰","長出小角","長高了","長出翅膀","噴出火焰","翡翠龍","冰晶龍","黃金龍","黑焰龍","黑焰龍王"],DMAX=12;
 const flame=(x,y,r,c1,c2,o)=>`<path d="M${x} ${y+r} C${x-r*1.1} ${y+r*.8} ${x-r*.9} ${y-r*.3} ${x-r*.35} ${y-r*.7} C${x-r*.4} ${y-r*1.2} ${x-r*.1} ${y-r*1.6} ${x+r*.1} ${y-r*2} C${x+r*.3} ${y-r*1.3} ${x+r*.9} ${y-r*1} ${x+r*.8} ${y-r*.2} C${x+r*1.1} ${y+r*.3} ${x+r*.7} ${y+r} ${x} ${y+r}Z" fill="${c2}" stroke="${o||"none"}" stroke-width="1"/><path d="M${x} ${y+r*.8} C${x-r*.6} ${y+r*.6} ${x-r*.5} ${y} ${x-r*.15} ${y-r*.4} C${x} ${y-r*.8} ${x+r*.1} ${y-r*1} ${x+r*.15} ${y-r*1.2} C${x+r*.5} ${y-r*.5} ${x+r*.55} ${y+r*.2} ${x} ${y+r*.8}Z" fill="${c1}"/>`;
 function dragon(L){
  L=Math.max(0,Math.min(DMAX,L|0));
  const SV=x=>`<svg viewBox="0 -10 100 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${x}</svg>`;
  if(L==0)return SV(`<defs><radialGradient id="dgegg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fffdf7"/><stop offset="1" stop-color="#f3d9b0"/></radialGradient></defs><ellipse cx="50" cy="108" rx="24" ry="4" fill="#000" opacity=".15"/><path d="M50 44 C66 44 75 66 75 82 C75 98 64 107 50 107 C36 107 25 98 25 82 C25 66 34 44 50 44Z" fill="url(#dgegg)" stroke="#8a5a2b" stroke-width="1.8"/><path d="M33 70 L40 66 L44 72 L50 67 L56 73 L61 67 L67 71" stroke="#e8453c" stroke-width="4" fill="none" stroke-linejoin="round"/><path d="M30 88 L38 84 L44 90 L50 85 L56 91 L62 85 L70 89" stroke="#e8453c" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M57 50 L54 57 L58 60" stroke="#8a5a2b" stroke-width="1.4" fill="none"/><ellipse cx="40" cy="58" rx="4" ry="7" fill="#fff" opacity=".7" transform="rotate(25 40 58)"/>${star(78,52,4,"#ffd21f")}${star(22,66,3,"#ffd21f")}`);
- const dark=L>=11,id=dark?"k":"r";
- const T=dark?{b1:"#5b5590",b2:"#24213d",be1:"#e8e2ff",be2:"#a497ee",w1:"#8c9eff",w2:"#283593",o:"#0e0c1c",f:["#e0f7fa","#29b6f6"],eye:"#4dd0ff",hn:"#2b2840"}:{b1:"#ff7a45",b2:"#d4251c",be1:"#fff3c4",be2:"#ffc46b",w1:"#ffe082",w2:"#ff8f00",o:"#5a1a10",f:["#fff59d","#ff6d00"],eye:"#ffca28",hn:"#fff3dc"};
+ const dark=L>=11,id=dark?"k":L==10?"y":L==9?"i":L==8?"g":"r";
+ const T={
+  k:{b1:"#5b5590",b2:"#24213d",be1:"#e8e2ff",be2:"#a497ee",w1:"#8c9eff",w2:"#283593",o:"#0e0c1c",f:["#e0f7fa","#29b6f6"],eye:"#4dd0ff",hn:"#2b2840"},
+  y:{b1:"#ffe066",b2:"#e09a00",be1:"#fffdf0",be2:"#ffe0a0",w1:"#fff3b0",w2:"#ff8f00",o:"#5a3a00",f:["#fffde7","#ff5722"],eye:"#e53935",hn:"#fff8e1"},
+  i:{b1:"#8fe3ff",b2:"#2a86c9",be1:"#ffffff",be2:"#c8ecff",w1:"#e1f5fe",w2:"#4fc3f7",o:"#0d3550",f:["#ffffff","#80deea"],eye:"#1e88e5",hn:"#e3f2fd"},
+  g:{b1:"#5ee08a",b2:"#1b8a4a",be1:"#fbffe0",be2:"#d4e88a",w1:"#c5f2a0",w2:"#2e9e5b",o:"#0d3b20",f:["#fff59d","#ff9800"],eye:"#ffca28",hn:"#f1f8e9"},
+  r:{b1:"#ff7a45",b2:"#d4251c",be1:"#fff3c4",be2:"#ffc46b",w1:"#ffe082",w2:"#ff8f00",o:"#5a1a10",f:["#fff59d","#ff6d00"],eye:"#ffca28",hn:"#fff3dc"}}[id];
  const defs=`<defs><linearGradient id="dgb${id}" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="${T.b1}"/><stop offset="1" stop-color="${T.b2}"/></linearGradient><linearGradient id="dge${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.be1}"/><stop offset="1" stop-color="${T.be2}"/></linearGradient><linearGradient id="dgw${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${T.w1}"/><stop offset="1" stop-color="${T.w2}"/></linearGradient></defs>`;
  const B=`fill="url(#dgb${id})" stroke="${T.o}" stroke-width="1.6" stroke-linejoin="round"`,E=`fill="url(#dge${id})" stroke="${T.o}" stroke-width="1.2" stroke-linejoin="round"`,W=`fill="url(#dgw${id})" stroke="${T.o}" stroke-width="1.6" stroke-linejoin="round"`;
  let g="";const fr=2.5+L*.55;
@@ -42,12 +47,11 @@ function dragon(L){
   g+=`<path d="M30 56 C30 42 40 34 52 35 C62 36 68 42 72 50 C78 52 80 58 77 62 C74 67 64 68 56 68 C42 70 30 66 30 56Z" ${B}/><path d="M60 64 C66 66 74 65 77 62 C75 68 66 70 58 68Z" ${E}/><circle cx="73" cy="55" r="1" fill="${T.o}"/><path d="M31 58 C34 66 46 69 56 68 C44 66 36 62 31 58Z" fill="${T.o}" opacity=".25"/><path d="M38 41 C42 38 47 37 52 37" stroke="#fff" stroke-width="2" opacity=".6" fill="none" stroke-linecap="round"/>`;
   g+=`<ellipse cx="47" cy="52" rx="5.5" ry="7" fill="#fff" stroke="${T.o}" stroke-width="1.2"/><ellipse cx="62" cy="51" rx="4.8" ry="6.5" fill="#fff" stroke="${T.o}" stroke-width="1.2"/><ellipse cx="48" cy="53" rx="3.8" ry="5" fill="#2b2a33"/><ellipse cx="62.8" cy="52" rx="3.4" ry="4.6" fill="#2b2a33"/><circle cx="49.4" cy="50.6" r="1.8" fill="#fff"/><circle cx="64" cy="49.8" r="1.6" fill="#fff"/><ellipse cx="38" cy="60" rx="3.5" ry="2" fill="#ff8a80" opacity=".7"/><path d="M58 63 Q63 66 68 63" stroke="${T.o}" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M62 64.3 L63 66.4 L64 64.3" fill="#fff"/>`;
  }else{ // 長大：側身站立、長脖子、翅膀、噴火
-  const big=L>=8;
+  const big=false;
   if(L>=6)g+=big?`<path d="M54 56 L64 24 L94 6 C88 16 92 22 96 26 C88 26 86 32 88 38 C80 36 76 42 76 48 C70 46 66 52 64 58Z" ${W}/><path d="M54 56 L64 24 L94 6 M64 24 L96 26 M64 24 L88 38 M62 30 L76 48" stroke="${T.o}" stroke-width="1.3" fill="none"/>`
    :`<path d="M54 58 L62 36 L80 28 C78 34 82 38 84 40 C78 40 76 46 74 50 C68 48 64 54 62 60Z" ${W}/><path d="M62 36 L80 28 M62 36 L84 40 M62 40 L74 50" stroke="${T.o}" stroke-width="1.1" fill="none"/>`;
   g+=`<path d="M44 92 C30 102 12 100 8 86 C7 80 9 74 12 70 C13 80 20 90 40 84Z" ${B}/>`+flame(11,64,fr*.8,T.f[0],T.f[1],T.o);
   g+=`<path d="M52 82 C58 84 62 92 60 100 L64 104 L52 105 L50 98Z" fill="${T.b2}" stroke="${T.o}" stroke-width="1.6" stroke-linejoin="round"/>`;
-  if(L>=9)g+=`<path d="M40 60 L32 56 L38 64Z M36 70 L27 68 L34 76Z M34 81 L25 81 L33 87Z M46 50 L40 44 L45 54Z" fill="${dark?T.f[1]:T.b2}" stroke="${T.o}" stroke-width="1" stroke-linejoin="round"/>`;
   g+=`<path d="M48 50 C38 56 34 70 36 84 C38 96 46 100 54 98 C62 96 64 86 62 74 C61 64 58 56 58 50 C56 44 50 44 48 50Z" ${B}/>`;
   g+=`<path d="M48 50 C40 58 37 70 38 84 C40 94 46 98 52 98 C44 92 42 78 44 64 C45 58 47 53 48 50Z" fill="${T.o}" opacity=".28"/><path d="M50 50 C47 54 46 58 46 62" stroke="#fff" stroke-width="1.6" opacity=".55" fill="none" stroke-linecap="round"/>`;
   g+=`<path d="M56 52 C60 60 62 74 60 86 C58 94 52 98 47 96 C52 84 54 66 52 52Z" ${E}/><path d="M53 60 L58 60 M54 68 L60.5 68 M54 76 L61 76 M53 84 L60 84 M51 91 L58 90" stroke="${T.o}" stroke-width=".9" opacity=".55"/>`;
