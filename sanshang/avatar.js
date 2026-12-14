@@ -143,30 +143,40 @@ function avatar(g,o,lv){
  return `<svg viewBox="0 -10 100 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${back}${hairBack}${lower}${body}${arm}${pigs}${head}${under}${face}${fringe}${over}${top}${prop}</svg>`;
 }
 const KEY="ww1:av";
-function st(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}s=s||{};s.g=s.g||null;s.o=s.o||"casual";s.got=s.got||["casual"];s.pass=s.pass||0;if(s.d==null||isNaN(s.d))s.d=-1;return s}
+function st(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}s=s||{};s.g=s.g||null;s.o=s.o||"casual";s.got=s.got||["casual"];s.pass=s.pass||0;if(s.d==null||isNaN(s.d))s.d=-1;if(s.o=="dragon"){s.o="casual";s.m=true}s.m=!!s.m&&s.d>=0;return s}
 function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
 const dname=L=>`噴火龍 Lv.${L}・${DN[L]}`;
 const oname=(o,g)=>{if(o=="dragon")return dname(Math.max(0,st().d));const x=OUT.find(y=>y.id==o)||OUT[0];return g=="b"&&x.nb?x.nb:x.n};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 function name(){return (st().n||"").trim()}
-function drawMe(){const s=st(),el=document.getElementById("me");if(!el)return;el.innerHTML=avatar(s.g||"g",s.o)+`<span>${name()?esc(name()):s.g?"換裝 👗":"選角色"}</span>`}
+// 人物＋噴火龍：Lv.0–4 帶著龍蛋／小龍；Lv.5 起騎在龍背上
+const place=(svg,x,y,sc,vh=128)=>svg.replace('viewBox="0 -10 100 128"',`x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(100*sc).toFixed(1)}" height="${(vh*sc).toFixed(1)}" viewBox="0 -10 100 ${vh}"`);
+function ride(g,o,L){
+ const kid=avatar(g,o),dr=dragon(L);let inner;
+ if(L<5)inner=place(kid,-6,16,.78)+place(dr,47,43,.55);
+ else{const k=.84+(L-5)*.02,sx=50-10*k,sy=108-45*k,sc=.46;
+  inner=place(dr,0,0,1)+`<path d="M${sx-9} ${sy-1} Q${sx} ${sy-5} ${sx+9} ${sy-1} L${sx+8} ${sy+5} Q${sx} ${sy+8} ${sx-8} ${sy+5}Z" fill="#8d4a1c" stroke="#3e1f0a" stroke-width="1"/><path d="M${sx-1} ${sy+6} L${sx-2} ${sy+16}" stroke="#3e1f0a" stroke-width="1.4"/>`+place(kid,sx-50*sc,sy-100*sc,sc,106)}
+ return `<svg viewBox="0 -10 100 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
+}
+function me(){const s=st(),g=s.g||"g";return s.m?ride(g,s.o,s.d):avatar(g,s.o)}
+function drawMe(){const s=st(),el=document.getElementById("me");if(!el)return;el.innerHTML=me()+`<span>${name()?esc(name()):s.g?"換裝 👗":"選角色"}</span>`}
 function wardrobe(){
  const s=st(),g=s.g||"g",left=OUT.length-s.got.length;
  let ov=document.getElementById("ward");if(!ov){ov=document.createElement("div");ov.id="ward";document.body.appendChild(ov)}
  ov.innerHTML=`<div class="wbox"><div class="whead"><b>我的角色</b><button class="wx" data-w="x">✕</button></div>
- <div class="wbig">${avatar(g,s.o)}</div><div class="wname">${name()?esc(name())+"・":""}${oname(s.o,g)}</div>
+ <div class="wbig">${me()}</div><div class="wname">${name()?esc(name())+"・":""}${oname(s.o,g)}${s.m?"＋"+DN[s.d]:""}</div>
  <label class="wnm">✏️ 我的名字<input id="wnm" maxlength="12" placeholder="寫上你的名字" value="${esc(s.n||"")}" autocomplete="off"></label>
  <div class="wsex"><button class="tab ${g=="b"?"on":""}" data-g="b">👦 男生</button><button class="tab ${g=="g"?"on":""}" data-g="g">👧 女生</button></div>
  <div class="wtip">${left?`每過一關（一輪拿到 ⭐⭐ 以上）就能得到一套新衣服！還有 ${left} 套等你收集`:s.d<0?"🎉 衣服全部收集完成！再過一關就能解鎖神祕夥伴！":s.d<DMAX?`🐉 繼續過關讓噴火龍升級！還差 ${DMAX-s.d} 級變成龍王`:"👑 噴火龍已經是龍王了！你好厲害！"}</div>
  <div class="wgrid">`+OUT.map(x=>{const have=s.got.includes(x.id);return `<button class="wit ${have?"":"lock"} ${s.o==x.id?"on":""}" data-o="${x.id}">${avatar(g,x.id)}<span>${have?oname(x.id,g):"🔒 ？？？"}</span></button>`}).join("")+`</div>
  <div class="sec" style="margin:4px 0 8px">🐉 神祕夥伴</div>
- <button class="wit wdr ${s.d<0?"lock":""} ${s.o=="dragon"?"on":""}" data-o="dragon">${dragon(s.d<0?6:s.d)}<span>${s.d<0?"🔒 收集完 12 套衣服就能解鎖":dname(s.d)}</span>${s.d<0?"":`<span class="dlv">${Array.from({length:DMAX},(_,i)=>`<i class="${i<s.d?"on":""}"></i>`).join("")}</span>`}</button>
+ <button class="wit wdr ${s.d<0?"lock":""} ${s.m?"on":""}" data-o="dragon">${dragon(s.d<0?6:s.d)}<span>${s.d<0?"🔒 收集完 12 套衣服就能解鎖":dname(s.d)+`<br><b class="wdt">${s.m?"✅ 一起出門中（點一下收起來）":s.d<5?"點一下：帶牠一起出門":"點一下：騎上噴火龍"}</b>`}</span>${s.d<0?"":`<span class="dlv">${Array.from({length:DMAX},(_,i)=>`<i class="${i<s.d?"on":""}"></i>`).join("")}</span>`}</button>
  <button class="go" data-w="x" style="width:100%">完成</button></div>`;
  ov.style.display="flex";
  const inp=ov.querySelector("#wnm");inp.oninput=()=>{const t=st();t.n=inp.value.slice(0,12);s.n=t.n;save(t);drawMe();ov.querySelector(".wname").textContent=(name()?name()+"・":"")+oname(t.o,t.g||"g")};
  ov.onclick=e=>{const b=e.target.closest("button");if(e.target==ov||(b&&b.dataset.w=="x")){if(!s.g){s.g=g;save(s)}ov.style.display="none";drawMe();return}if(!b)return;
   if(b.dataset.g){s.g=b.dataset.g;save(s);wardrobe();drawMe()}
-  else if(b.dataset.o=="dragon"&&s.d>=0){s.o="dragon";if(!s.g)s.g=g;save(s);wardrobe();drawMe()}
+  else if(b.dataset.o=="dragon"&&s.d>=0){s.m=!s.m;if(!s.g)s.g=g;save(s);wardrobe();drawMe()}
   else if(b.dataset.o=="dragon"){const t=ov.querySelector(".wtip");t.textContent="先把 12 套衣服收集完，就能解鎖神祕夥伴！";t.classList.remove("shake");void t.offsetWidth;t.classList.add("shake")}
   else if(b.dataset.o&&s.got.includes(b.dataset.o)){s.o=b.dataset.o;if(!s.g)s.g=g;save(s);wardrobe();drawMe()}
   else if(b.dataset.o){const t=ov.querySelector(".wtip");t.textContent="這套還沒解鎖，再過一關試試看！";t.classList.remove("shake");void t.offsetWidth;t.classList.add("shake")}};
@@ -180,12 +190,12 @@ function gift(stars){
   if(s.d>=DMAX){save(s);return ""}
   s.d++;save(s);
   if(s.d==0)return `<div class="gift"><div class="gtitle">🎁 ${who}過關獎勵：解鎖神祕夥伴！</div><div class="gav">${dragon(0)}</div><div class="wname">噴火龍的蛋！</div><div class="zh">繼續過關，蛋就會孵化、一級一級長大喔</div><button class="go" data-wear="dragon">帶牠出門 ✨</button></div>`;
-  return `<div class="gift"><div class="gtitle">⬆️ ${who}噴火龍升級了！</div><div class="gav">${dragon(s.d)}</div><div class="wname">${dname(s.d)}</div>${s.d==DMAX?`<div class="zh">👑 變成龍王了，太厲害了！</div>`:`<div class="zh">再升 ${DMAX-s.d} 級變成龍王</div>`}<button class="go" data-wear="dragon">帶牠出門 ✨</button></div>`;
+  return `<div class="gift"><div class="gtitle">⬆️ ${who}噴火龍升級了！</div><div class="gav">${ride(s.g||"g",s.o,s.d)}</div><div class="wname">${dname(s.d)}</div>${s.d==DMAX?`<div class="zh">👑 變成龍王了，太厲害了！</div>`:`<div class="zh">再升 ${DMAX-s.d} 級變成龍王</div>`}<button class="go" data-wear="dragon">${s.d<5?"帶牠出門 ✨":"騎上去 ✨"}</button></div>`;
  }
  s.got.push(nx.id);save(s);const g=s.g||"g";
  return `<div class="gift"><div class="gtitle">🎁 ${name()?esc(name())+" 的":""}過關獎勵：得到新衣服！</div><div class="gav">${avatar(g,nx.id)}</div><div class="wname">${oname(nx.id,g)}</div><button class="go" data-wear="${nx.id}">馬上穿上 ✨</button></div>`;
 }
-document.addEventListener("click",e=>{const b=e.target.closest("[data-wear]");if(!b)return;const s=st();s.o=b.dataset.wear;save(s);drawMe();b.textContent="已經穿上了！";b.disabled=true});
-window.AV={avatar,dragon,DN,OUT,wardrobe,gift,drawMe,state:st,name,esc};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-wear]");if(!b)return;const s=st();if(b.dataset.wear=="dragon")s.m=true;else s.o=b.dataset.wear;save(s);drawMe();b.textContent=b.dataset.wear=="dragon"?(s.d<5?"一起出門囉！":"騎上去了！"):"已經穿上了！";b.disabled=true});
+window.AV={avatar,dragon,ride,me,DN,OUT,wardrobe,gift,drawMe,state:st,name,esc};
 document.addEventListener("DOMContentLoaded",()=>{const el=document.getElementById("me");if(el)el.onclick=wardrobe;drawMe();if(!st().g)wardrobe()});
 })();
