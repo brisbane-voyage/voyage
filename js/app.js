@@ -97,13 +97,16 @@ if(t)$("#lv-go").onclick=()=>startLesson(t.w,t.u);
 el.querySelectorAll(".jump .chip").forEach(c=>c.onclick=()=>document.getElementById("world-"+c.dataset.w).scrollIntoView({behavior:"smooth",block:"start"}));
 }
 /* ---------- 地圖：全部開放，可跳關 ---------- */
+/* 每座島的島主（Phonimon 3D，js/mon3d.js 會把它變成立體角色） */
+const BOSS={p1:["vox","VOX 聲紋狐","🦊"],p2:["quinta","QUINTA 五音鯊","🦈"],p3:["silente","SILENT E 魔E鰻","🐍"],p4:["krash","KRASH 碎音蟹","🦀"],w2:["tensor","TENSOR 時態龜","🐢"],w3:["relativa","RELATIVA 連結蛇","🐍"],w4:["inverto","INVERTO 倒裝魟","🐟"],w5:["harbour","HARBOUR 聯盟鯨","🐋"]};
 function renderMap(){
 renderLevel();
 const nx=nextIndex();const m=$("#map");m.innerHTML="";
 WORLDS.forEach((w,wi)=>{
 const sec=document.createElement("div");sec.className="world"+(isRec(w)?" reco":"");sec.id="world-"+wi;
 const range=w.band[0]===w.band[1]?`Band ${w.band[0]}`:w.band[0]===3&&w.band[1]===7?"所有程度":`Band ${w.band[0]}–${w.band[1]}`;
-sec.innerHTML=`<div class="world-head"><h2>${w.icon} ${w.name}</h2><div class="pills"><span class="pill">${range}</span>${isRec(w)?`<span class="pill reco">推薦</span>`:""}</div><span>${w.sub}</span></div><div class="sea-path"></div>`;
+const bo=BOSS[w.id];
+sec.innerHTML=`<div class="world-head${bo?" has-boss":""}">${bo?`<div class="boss-wrap"><div class="mon-stage boss" data-mon="${bo[0]}"><span class="fb">${bo[2]}</span></div><small class="boss-name">島主 ${bo[1]}</small></div>`:""}<div class="wh-txt"><h2>${w.icon} ${w.name}</h2><div class="pills"><span class="pill">${range}</span>${isRec(w)?`<span class="pill reco">推薦</span>`:""}</div><span>${w.sub}</span></div></div><div class="sea-path"></div>`;
 const path=sec.querySelector(".sea-path");
 w.units.forEach((u,ui)=>{
 const idx=ALL.findIndex(x=>x.w===wi&&x.u===ui);const id=ALL[idx].id;
@@ -215,7 +218,7 @@ if(S.todayDate!==d){S.todayDate=d;S.todayXP=0}
 S.xp+=gain;S.todayXP+=gain;
 if(passed){S.done[L.id]=true;S.stars[L.id]=Math.max(S.stars[L.id]||0,stars);if(pct===1)S.perfect++}
 const nb=awardBadges();save();renderBar();window.sfx&&(passed?sfx.pass(stars):sfx.fail());if(nb.length&&window.sfx)setTimeout(()=>sfx.badge(),900);
-$("#result-body").innerHTML=`<div class="big">${passed?(stars===3?"🏆":"⛵"):"🌧️"}</div><h2>${passed?(stars===3?"滿分通關！":"通關成功"):"這次先靠岸休息"}</h2><p>${passed?`${L.u.t} 完成，答對 ${L.correct} / ${L.total} 題`:`答對 ${L.correct} / ${L.total} 題。再聽一次卡片，下次一定過。`}</p>
+$("#result-body").innerHTML=`<div class="big mon-stage result-mon" data-mon="vox" data-mood="${passed?"cheer":"sigh"}"><span class="fb">${passed?(stars===3?"🏆":"⛵"):"🌧️"}</span></div><h2>${passed?(stars===3?"滿分通關！":"通關成功"):"這次先靠岸休息"}</h2><p>${passed?`${L.u.t} 完成，答對 ${L.correct} / ${L.total} 題`:`答對 ${L.correct} / ${L.total} 題。再聽一次卡片，下次一定過。`}</p>
 <div class="rows"><div><b>+${gain}</b><small>XP</small></div><div><b>${"★".repeat(stars)}${"☆".repeat(3-stars)}</b><small>星星</small></div><div><b>${S.streak} 天</b><small>連續航行</small></div><div><b>Lv ${lvl()}</b><small>航海等級</small></div></div>
 ${nb.length?`<div class="card" style="margin-bottom:10px">新徽章：${nb.map(b=>b.em+" "+b.n).join("、")}</div>`:""}
 <button class="cta" id="r-next">${passed?"回到地圖":"重新挑戰"}</button><button class="cta ghost" id="r-again" style="margin-top:10px">${passed?"再玩一次這關":"回到地圖"}</button>`;
