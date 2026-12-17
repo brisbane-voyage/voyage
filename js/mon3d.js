@@ -37,7 +37,7 @@ function outMat(w) {
   }));
 }
 const GEO = {};
-const SPH = () => GEO.s || (GEO.s = new THREE.SphereGeometry(1, 32, 22));
+const SPH = () => GEO.s || (GEO.s = new THREE.SphereGeometry(1, 24, 16));
 const CONE = () => GEO.c || (GEO.c = new THREE.ConeGeometry(1, 1, 24));
 const CYL = () => GEO.y || (GEO.y = new THREE.CylinderGeometry(1, 1, 1, 20));
 const BOX = () => GEO.b || (GEO.b = new THREE.BoxGeometry(1, 1, 1));
@@ -126,7 +126,9 @@ function shadowTex() {
 }
 function sparkle(color, size) {
   const g = new THREE.OctahedronGeometry(1, 0);
-  return glow(g, color, { s: [size * 0.5, size, size * 0.5] });
+  const m = glow(g, color, { s: [size * 0.5, size, size * 0.5] });
+  m.userData.b = m.scale.clone();
+  return m;
 }
 const blinker = () => ({ next: 1 + Math.random() * 3, until: 0 });
 function doBlink(st, t, eyes) {
@@ -192,7 +194,7 @@ BUILD.vox = () => {
       tail.rotation.y = 0.25 * Math.sin(t * 1.4);
       tip.scale.y = 0.36 * (1 + 0.15 * Math.sin(t * 9));
       A.position.y = 0.95 + 0.06 * Math.sin(t * 2);
-      sp.forEach((s, i) => { s.rotation.y = t * (1.5 + i); s.scale.setScalar(0.7 + 0.3 * Math.sin(t * 3 + i * 2)); s.scale.y *= 2; });
+      sp.forEach((s, i) => { s.rotation.y = t * (1.5 + i); const k = 0.7 + 0.3 * Math.sin(t * 3 + i * 2); s.scale.set(s.userData.b.x * k, s.userData.b.y * k, s.userData.b.z * k); });
       if (t > twitch) { twitch = t + 3 + Math.random() * 4; }
       const ph = twitch - t;
       ears.forEach((e, i) => (e.rotation.x = ph > 2.8 ? 0.35 * Math.sin((3.2 - ph) * 20) * (i ? 1 : -1) : 0));
@@ -213,10 +215,10 @@ BUILD.quinta = () => {
   const COL = ["#ff6b4a", "#ffc94a", "#3ed08a", "#3d8bff", "#a86bff"], L = ["a", "e", "i", "o", "u"];
   const fins = [];
   COL.forEach((c, i) => {
-    const x = 0.45 - i * 0.2, h = 0.3 + 0.08 * Math.sin((i / 4) * Math.PI);
+    const x = -0.42 + i * 0.22, h = 0.46 + 0.12 * Math.sin((i / 4) * Math.PI);
     const f = new THREE.Group(); f.position.set(x, 0.36, 0); f.rotation.z = 0.12;
-    f.add(mesh(CONE(), new THREE.Color(c).getHex(), { s: [0.09, h, 0.05], p: [0, h / 2, 0] }));
-    f.add(label(L[i], "#ffffff", 0.2, { p: [0, h * 0.42, 0.07] }));
+    f.add(mesh(CONE(), new THREE.Color(c).getHex(), { s: [0.12, h, 0.06], p: [0, h / 2, 0] }));
+    f.add(label(L[i], "#ffffff", 0.3, { p: [0, h * 0.4, 0.1] }));
     body.add(f); fins.push(f);
   });
   for (const sz of [-1, 1]) body.add(mesh(CONE(), NAVY, { s: [0.12, 0.38, 0.05], p: [0.15, -0.32, sz * 0.3], r: [sz * 0.5, 0, -2.1] }));
@@ -255,7 +257,7 @@ function chain(n, r0, r1, c0, c1) {
 /* 03 魔E鰻 SILENT E：藍色長鰻，尾巴頂著橘色的 e */
 BUILD.silente = () => {
   const R = new THREE.Group();
-  const N = 20, segs = chain(N, 0.26, 0.13, 0x2457d6, 0x8fd0ff);
+  const N = 20, segs = chain(N, 0.3, 0.17, 0x2457d6, 0x8fd0ff);
   segs.forEach((s) => R.add(s));
   const head = new THREE.Group(); R.add(head);
   head.add(mesh(SPH(), 0x2457d6, { s: [0.34, 0.3, 0.3] }));
@@ -265,8 +267,8 @@ BUILD.silente = () => {
   head.add(mesh(new THREE.TorusGeometry(0.08, 0.016, 8, 16, Math.PI), 0x0b1324, { p: [0.02, -0.12, 0.27], r: [0, 0, Math.PI], ow: 0 }));
   const E = new THREE.Group(); R.add(E);
   E.add(mesh(SPH(), 0xff6a3d, { s: [0.26, 0.26, 0.26], e: 0xff6a3d, ei: 0.15 }));
-  E.add(label("e", "#ffffff", 0.36, { p: [0, 0.02, 0.27], stroke: "#a33612" }));
-  const tags = [label("sh", "#8ff0b8", 0.2), label("ch", "#8ff0b8", 0.2), label("th", "#8ff0b8", 0.2)];
+  E.add(label("e", "#ffffff", 0.42, { p: [0, 0.02, 0.27], stroke: "#a33612" }));
+  const tags = [label("sh", "#8ff0b8", 0.3), label("ch", "#8ff0b8", 0.3), label("th", "#8ff0b8", 0.3)];
   tags.forEach((s) => R.add(s));
   const bl = blinker();
   const place = (t) => {
@@ -291,11 +293,10 @@ BUILD.krash = () => {
   const R = new THREE.Group();
   const NAVY = 0x23314f, GREEN = 0x2fbf71;
   const body = new THREE.Group(); body.position.y = 0.72; R.add(body);
-  body.add(mesh(CYL(), NAVY, { s: [0.72, 0.42, 0.5], r: [Math.PI / 2, Math.PI / 6, 0] }));
-  const geo6 = new THREE.CylinderGeometry(1, 1, 1, 6);
-  body.add(mesh(geo6, NAVY, { s: [0.78, 0.5, 0.42], r: [Math.PI / 2, 0, Math.PI / 6] }));
-  body.add(glow(new THREE.TorusGeometry(0.5, 0.022, 6, 6), GREEN, { p: [0, 0, 0.26], s: [1.15, 0.62, 1], r: [0, 0, Math.PI / 6] }));
-  body.add(label("str", "#b9ffdc", 0.26, { p: [0, 0.02, 0.3] }));
+  const geo6 = new THREE.CylinderGeometry(1, 0.92, 1, 6);
+  body.add(mesh(geo6, NAVY, { s: [0.72, 0.42, 0.52], r: [Math.PI / 2, Math.PI / 6, 0] }));
+  body.add(glow(new THREE.TorusGeometry(0.4, 0.03, 6, 6), GREEN, { p: [0, 0, 0.23], s: [1.2, 0.95, 1], r: [0, 0, 0] }));
+  body.add(label("str", "#b9ffdc", 0.34, { p: [0, 0.02, 0.32] }));
   const eyes = [];
   for (const sx of [-1, 1]) {
     body.add(mesh(CYL(), NAVY, { s: [0.035, 0.38, 0.035], p: [sx * 0.28, 0.5, 0], ow: 0.015 }));
@@ -308,11 +309,15 @@ BUILD.krash = () => {
     g.add(mesh(CYL(), GREEN, { s: [0.028, 0.42, 0.028], p: [sx * 0.42, -0.42, 0], r: [0, 0, -sx * 0.15], ow: 0.012 }));
     body.add(g); legs.push(g);
   }
-  const claw = new THREE.Group(); claw.position.set(0.78, 0.12, 0.15); body.add(claw);
-  claw.add(mesh(CYL(), NAVY, { s: [0.06, 0.32, 0.06], p: [0.1, 0.12, 0], r: [0, 0, -0.8], ow: 0.015 }));
-  const jawA = mesh(CONE(), NAVY, { s: [0.1, 0.3, 0.07], p: [0.32, 0.38, 0], r: [0, 0, -0.4] });
-  const jawB = mesh(CONE(), NAVY, { s: [0.08, 0.24, 0.06], p: [0.38, 0.24, 0], r: [0, 0, -1.4] });
-  claw.add(jawA, jawB);
+  const claws = [], jaws = [];
+  for (const sx of [-1, 1]) {
+    const claw = new THREE.Group(); claw.position.set(sx * 0.72, 0.12, 0.18); body.add(claw); claws.push(claw);
+    claw.add(mesh(CYL(), GREEN, { s: [0.05, 0.3, 0.05], p: [sx * 0.1, 0.12, 0], r: [0, 0, -sx * 0.8], ow: 0.014 }));
+    claw.add(mesh(SPH(), NAVY, { s: [0.16, 0.12, 0.1], p: [sx * 0.24, 0.3, 0] }));
+    const jaw = mesh(CONE(), NAVY, { s: [0.08, 0.26, 0.06], p: [sx * 0.3, 0.46, 0], r: [0, 0, -sx * 0.3] });
+    claw.add(jaw, mesh(CONE(), NAVY, { s: [0.07, 0.22, 0.05], p: [sx * 0.4, 0.38, 0], r: [0, 0, -sx * 1.2] }));
+    jaws.push([jaw, sx]);
+  }
   const bl = blinker();
   return {
     root: R,
@@ -320,8 +325,8 @@ BUILD.krash = () => {
       body.position.x = 0.12 * Math.sin(t * 2);
       body.position.y = 0.72 + 0.03 * Math.abs(Math.sin(t * 4));
       legs.forEach((g, i) => (g.rotation.x = 0.25 * Math.sin(t * 8 + i * 1.3)));
-      jawA.rotation.z = -0.4 + 0.25 * Math.max(0, Math.sin(t * 3));
-      claw.rotation.z = 0.15 * Math.sin(t * 1.5);
+      jaws.forEach(([j, sx], i) => (j.rotation.z = -sx * (0.3 + 0.3 * Math.max(0, Math.sin(t * 3 + i)))));
+      claws.forEach((c, i) => (c.rotation.z = 0.15 * Math.sin(t * 1.5 + i * 2)));
       doBlink(bl, t, eyes);
     },
   };
@@ -333,14 +338,16 @@ BUILD.tensor = () => {
   const NAVY = 0x23314f;
   const shell = new THREE.Group(); shell.position.y = 0.42; R.add(shell);
   const cols = [0xf0b43c, 0xeef3fb, 0x3d7cf0], names = ["PAST", "NOW", "WILL"], tc = ["#ffe39a", "#ffffff", "#bcd6ff"];
+  /* 殼由左到右：過去（金）→ 現在（白）→ 未來（藍），像一條時間線 */
+  const cuts = [0, 1.08, 2.06, Math.PI];
   for (let i = 0; i < 3; i++) {
-    const g = new THREE.SphereGeometry(1, 30, 16, Math.PI * 0.5 + (i * 2 * Math.PI) / 3, (2 * Math.PI) / 3, 0, Math.PI / 2);
-    shell.add(mesh(g, cols[i], { s: [0.95, 0.68, 0.82] }));
+    const g = new THREE.SphereGeometry(1, 32, 12, 0, Math.PI, cuts[i], cuts[i + 1] - cuts[i]);
+    g.rotateX(-Math.PI / 2); g.rotateY(Math.PI / 2);
+    shell.add(mesh(g, cols[i], { s: [0.98, 0.7, 0.82] }));
   }
-  shell.add(mesh(new THREE.TorusGeometry(1, 0.06, 10, 48), NAVY, { s: [0.97, 0.84, 1], r: [Math.PI / 2, 0, 0] }));
-  [[-0.5, 0.5, 0.32], [0, 0.72, 0.15], [0.5, 0.5, 0.32]].forEach((p, i) => shell.add(label(names[i], tc[i], 0.17, { p: [p[0], p[1], p[2] + 0.35] })));
-  shell.add(glow(BOX(), 0xff6a3d, { s: [0.02, 0.22, 0.02], p: [0, 0.55, 0.5], r: [0.6, 0, 0.3] }));
-  const head = new THREE.Group(); head.position.set(0, 0.32, 0.82); R.add(head);
+  shell.add(mesh(new THREE.TorusGeometry(1, 0.06, 10, 48), NAVY, { s: [0.99, 0.84, 1], r: [Math.PI / 2, 0, 0] }));
+  [[-0.58, 0.48], [0, 0.62], [0.58, 0.48]].forEach((p, i) => shell.add(label(names[i], tc[i], 0.22, { p: [p[0], p[1] - 0.04, 0.74] })));
+  const head = new THREE.Group(); head.position.set(0.95, 0.4, 0.42); head.rotation.y = 0.7; R.add(head);
   head.add(mesh(SPH(), NAVY, { s: [0.3, 0.26, 0.26] }));
   const eyes = [];
   for (const sx of [-1, 1]) { const e = eye(0.12, 0xff7a3d); e.position.set(sx * 0.13, 0.06, 0.2); e.rotation.y = sx * 0.2; head.add(e); eyes.push(e); }
@@ -349,13 +356,13 @@ BUILD.tensor = () => {
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
     const l = mesh(CAP(), NAVY, { s: [0.12, 0.09, 0.12], p: [sx * 0.62, 0.14, sz * 0.45] }); R.add(l); legs.push(l);
   }
-  R.add(mesh(CONE(), NAVY, { s: [0.08, 0.22, 0.08], p: [0, 0.25, -0.9], r: [-1.9, 0, 0] }));
+  R.add(mesh(CONE(), NAVY, { s: [0.08, 0.22, 0.08], p: [-1.0, 0.25, 0], r: [0, 0, 1.9] }));
   const bl = blinker();
   return {
     root: R,
     tick(t) {
-      head.position.z = 0.82 + 0.06 * Math.sin(t * 1.6);
-      head.rotation.y = 0.25 * Math.sin(t * 0.9);
+      head.position.x = 0.95 + 0.06 * Math.sin(t * 1.6);
+      head.rotation.y = 0.7 + 0.25 * Math.sin(t * 0.9);
       shell.position.y = 0.42 + 0.025 * Math.sin(t * 1.6 + 1);
       legs.forEach((l, i) => (l.position.y = 0.14 + 0.025 * Math.max(0, Math.sin(t * 3 + i * 1.6))));
       doBlink(bl, t, eyes);
@@ -377,7 +384,7 @@ BUILD.relativa = () => {
   for (const sx of [-1, 1]) tongue.add(glow(BOX(), 0xff6a3d, { s: [0.02, 0.02, 0.08], p: [sx * 0.025, 0, 0.2], r: [0, sx * 0.5, 0] }));
   const ring = new THREE.Group(); R.add(ring);
   ring.add(mesh(new THREE.TorusGeometry(0.24, 0.05, 12, 32), 0xeafff2, {}));
-  ring.add(label("who", "#ffffff", 0.18, { p: [0, 0.34, 0] }));
+  ring.add(label("who", "#ffffff", 0.3, { p: [0, 0.4, 0] }));
   const bl = blinker();
   const place = (t) => {
     for (let i = 0; i < N; i++) {
@@ -402,22 +409,22 @@ BUILD.relativa = () => {
 BUILD.inverto = () => {
   const R = new THREE.Group();
   const GREEN = 0x34c47a, DARK = 0x1c8a52;
-  const body = new THREE.Group(); body.position.y = 0.85; body.rotation.x = 0.45; R.add(body);
+  const body = new THREE.Group(); body.position.y = 0.85; body.rotation.x = 0.5; R.add(body);
   const wings = [];
   for (const side of [1, -1]) {
-    const w = new THREE.Group(); body.add(w);
-    const g = new THREE.SphereGeometry(1, 32, 16, side > 0 ? Math.PI / 2 : -Math.PI / 2, Math.PI);
-    w.add(mesh(g, GREEN, { s: [1.25, 0.17, 0.78] }));
+    const w = new THREE.Group(); w.position.x = side * 0.3; body.add(w);
+    const g = new THREE.SphereGeometry(1, 24, 12, side > 0 ? Math.PI / 2 : -Math.PI / 2, Math.PI);
+    w.add(mesh(g, GREEN, { s: [0.95, 0.13, 0.62] }));
     wings.push([w, side]);
   }
-  body.add(mesh(SPH(), 0xdcf7e8, { s: [0.62, 0.1, 0.5], p: [0, -0.06, 0.08], ow: 0.015 }));
-  for (const sx of [-1, 1]) body.add(mesh(CONE(), 0x1b2a45, { s: [0.08, 0.3, 0.06], p: [sx * 0.24, 0.22, 0.55], r: [0.4, 0, -sx * 0.35] }));
+  body.add(mesh(SPH(), GREEN, { s: [0.62, 0.22, 0.78] }));
+  body.add(mesh(SPH(), 0xdcf7e8, { s: [0.5, 0.1, 0.6], p: [0, -0.14, 0.05], ow: 0.015 }));
+  for (const sx of [-1, 1]) body.add(mesh(CONE(), DARK, { s: [0.09, 0.34, 0.07], p: [sx * 0.5, 0.2, 0.5], r: [0.3, 0, -sx * 0.5] }));
   const eyes = [];
-  for (const sx of [-1, 1]) { const e = eye(0.12, DARK); e.position.set(sx * 0.2, 0.16, 0.42); e.rotation.x = -0.4; body.add(e); eyes.push(e); }
-  for (const y of [0, 1]) body.add(mesh(BOX(), 0x0b1324, { s: [0.2, 0.025, 0.02], p: [0, 0.15 - y * 0.0, 0.62 - y * 0.08], r: [-0.4, 0, 0], ow: 0 }));
+  for (const sx of [-1, 1]) { const e = eye(0.14, DARK); e.position.set(sx * 0.2, 0.17, 0.5); e.rotation.x = -0.6; body.add(e); eyes.push(e); }
+  body.add(mesh(new THREE.TorusGeometry(0.07, 0.014, 8, 16, Math.PI), 0x0b1324, { p: [0, 0.06, 0.76], r: [-0.3, 0, Math.PI], ow: 0 }));
   const tail = taper([[0, 0, -0.6], [0.05, -0.05, -1.0], [-0.1, -0.15, -1.4], [0.1, -0.3, -1.75]].map((p) => new THREE.Vector3(...p)), (t) => 0.04 * (1 - t) + 0.008, 0x1c8a52, 0x6fe0a5, 0.015);
   body.add(tail);
-  body.add(label("Never have I...", "#eafff2", 0.13, { p: [0, -0.18, 0.7] }));
   const bl = blinker();
   return {
     root: R,
@@ -449,7 +456,7 @@ BUILD.harbour = () => {
   const eyes = [];
   for (const sz of [-1, 1]) { const e = eye(0.11, BLUE); e.position.set(0.78, 0.0, sz * 0.4); e.rotation.y = sz > 0 ? 0.7 : Math.PI - 0.7; body.add(e); eyes.push(e); }
   body.add(mesh(new THREE.TorusGeometry(0.4, 0.015, 8, 24, 1.2), 0x0b1324, { p: [0.62, -0.05, 0], r: [Math.PI / 2, 0, -0.9], ow: 0 }));
-  body.add(label("BRISBANE", "#2a5fc4", 0.12, { p: [0.15, -0.12, 0.66], stroke: "#ffffff" }));
+  body.add(label("BRISBANE", "#2a5fc4", 0.2, { p: [0.1, -0.12, 0.78], stroke: "#ffffff" }));
   const spout = new THREE.Group(); spout.position.set(0.25, 0.62, 0); body.add(spout);
   for (const sx of [-1, 1]) spout.add(taper([[0, 0, 0], [sx * 0.05, 0.3, 0], [sx * 0.25, 0.5, 0], [sx * 0.45, 0.42, 0]].map((p) => new THREE.Vector3(...p)), (t) => 0.035 * (1 - t * 0.6), 0x6fc2ff, 0xd6f2ff, 0.012));
   const bl = blinker();
@@ -577,7 +584,7 @@ class Stage {
     const cam = this.cam; cam.aspect = w / h;
     const vf = THREE.MathUtils.degToRad(cam.fov);
     const hf = 2 * Math.atan(Math.tan(vf / 2) * cam.aspect);
-    const d = Math.max(this.fit.hh / Math.tan(vf / 2), this.fit.rh * 1.05 / Math.tan(hf / 2)) + this.fit.rh * 0.7;
+    const d = Math.max(this.fit.hh / Math.tan(vf / 2), this.fit.rh * 1.02 / Math.tan(hf / 2)) + this.fit.rh * 0.35;
     cam.position.set(0, this.fit.cy + d * 0.2, d);
     cam.lookAt(0, this.fit.cy, 0);
     cam.updateProjectionMatrix();

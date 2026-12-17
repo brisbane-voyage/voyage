@@ -1,9 +1,0 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body style="font:14px sans-serif"><pre id="o"></pre>
-<script>
-const o=document.getElementById('o');const log=s=>o.textContent+=s+"\n";
-window.addEventListener('error',e=>log('ERR '+e.message+' '+(e.filename||'')+':'+e.lineno));
-window.addEventListener('unhandledrejection',e=>log('REJ '+(e.reason&&e.reason.stack||e.reason)));
-try{const c=document.createElement('canvas');const g=c.getContext('webgl2')||c.getContext('webgl');log('webgl: '+(g?'yes '+g.getParameter(g.VERSION):'NO'));}catch(e){log('webgl err '+e)}
-import('./js/mon3d.js').then(()=>log('module ok, ok3d='+!document.documentElement.classList.contains('no3d'))).catch(e=>log('import fail '+e.stack));
-</script>
-<div class="mon-stage" data-mon="vox" style="width:200px;height:220px"><span class="fb">🦊</span></div>
