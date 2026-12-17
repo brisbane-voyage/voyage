@@ -11,6 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
+<script src="avatar.js"></script>
 <title>三上英語練習小幫手</title>
 <meta name="claude:search" content="國小三年級上學期英語練習 App，搭配康軒 Wonder World 1 的單字與句型（非官方）。孩子可以選單元，用單字卡聽發音，玩聽音選圖、拼字、句子排排看和字母大小寫配對，答對拿星星。手機直式、色彩活潑的兒童學習小遊戲。">
 <style>
@@ -36,8 +37,8 @@ header p{margin:0 0 10px;color:var(--mute);font-size:13px}
 .tab.on{border-color:var(--sec);color:var(--sec);font-weight:700}
 </style>
 <header>
-<h1>🌟 三上英語練習小幫手</h1>
-<p>搭配康軒 Wonder World 1 的單字與句型・非官方練習</p>
+<div class="hrow"><div><h1>🌟 三上英語練習小幫手</h1>
+<p>搭配康軒 Wonder World 1 的單字與句型・非官方練習</p></div><button id="me" class="me" aria-label="我的角色"></button></div>
 <div class="row" id="units"></div>
 <div class="row" id="modes"></div>
 <div class="row" id="set" style="align-items:center"></div>
@@ -88,9 +89,41 @@ header p{margin:0 0 10px;color:var(--mute);font-size:13px}
 .mc.good{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok) inset}
 .word{font-size:40px;font-weight:800;letter-spacing:4px;margin:6px 0}
 .word b{color:var(--pri)}
+.dlg{text-align:left;display:inline-block;font-weight:700;font-size:18px;line-height:1.6;margin-top:8px}
+.say.sm{font-size:14px;padding:6px 14px;margin-top:8px}
+.ntag{display:inline-block;border:2px solid var(--ink);border-radius:6px;padding:0 8px;font-weight:800;font-size:15px}
+.ids{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+.idc{display:flex;align-items:center;gap:6px;background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:4px 8px;text-align:left;font-size:14px}.idc .em{font-size:30px}
+.hrow{display:flex;align-items:center;gap:8px}.hrow>div{flex:1;min-width:0}
+.me{flex:none;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:2px 4px 4px;width:74px;display:flex;flex-direction:column;align-items:center}
+.me svg{width:58px;height:74px}.me span{font-size:11px;color:var(--sec);font-weight:700;white-space:nowrap;max-width:66px;overflow:hidden;text-overflow:ellipsis}
+.wnm{display:flex;align-items:center;gap:8px;justify-content:center;font-weight:700;margin:8px 0}.wnm input{font:inherit;font-size:18px;padding:8px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:170px;text-align:center}
+#ward{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.wbox{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom))}
+.whead{display:flex;justify-content:space-between;align-items:center;font-size:18px}
+.wx{background:var(--chip);border-radius:50%;width:36px;height:36px}
+.wbig{text-align:center}.wbig svg{width:150px;height:192px}
+.wname{text-align:center;font-weight:800;font-size:20px}
+.wsex{display:flex;gap:8px;justify-content:center;margin:8px 0}
+.wtip{text-align:center;color:var(--mute);font-size:14px;margin:6px 0 10px}
+.wtip.shake{animation:shake .3s;color:var(--pri)}
+.wgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.wit{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:4px 2px;display:flex;flex-direction:column;align-items:center}
+.wit svg{width:100%;height:auto;max-height:90px}.wit span{font-size:12px;font-weight:700}
+.wit.on{border-color:var(--sec);box-shadow:0 0 0 2px var(--sec) inset}
+.wit.lock svg{filter:brightness(0);opacity:.18}
+.wdr{width:100%;flex-direction:row;gap:10px;padding:6px 12px;margin-bottom:12px;flex-wrap:wrap;justify-content:center}.wdr svg{width:90px;max-height:116px}.wdr span{font-size:15px}
+.wdt{font-size:13px;color:var(--sec)}
+.dlv{display:flex;gap:3px;width:100%;justify-content:center}.dlv i{width:14px;height:8px;border-radius:4px;background:var(--line)}.dlv i.on{background:#ff7043}.wit.lock span{color:var(--mute)}
+.gift{margin:18px auto 0;padding:14px;border:3px dashed var(--pri);border-radius:20px;max-width:300px;animation:pop .5s}
+.gtitle{font-weight:800;color:var(--pri)}.gav svg{width:120px;height:154px}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+.kk{display:block;font-family:"Lucida Grande","Arial Unicode MS","Charis SIL","Doulos SIL",Arial,sans-serif;color:var(--sec);font-size:15px}
+.kk.big2{font-size:36px;font-weight:700;margin:10px 0}
+.opt.line.kk{font-size:22px;color:var(--ink)}
 </style>
 <section id="stage"></section>
-<p class="note">點任何單字或 🔊 都能聽發音。聽不到聲音時，請把手機靜音鍵關掉、音量調大，再點一次 🔊。<br>版本 v3</p>
+<p class="note">點任何單字或 🔊 都能聽發音。聽不到聲音時，請把手機靜音鍵關掉、音量調大，再點一次 🔊。<br>版本 v14</p>
 </main>
 <script>
 const U=[
@@ -107,7 +140,7 @@ const U=[
 {n:"Christmas",t:"聖誕節",w:[["Christmas tree","聖誕樹","🎄"],["Santa Claus","聖誕老人","🎅"],["snowman","雪人","⛄"],["star","星星","⭐"],["stocking","聖誕襪","🧦"]],
  s:[["Merry Christmas!","聖誕快樂！"]]}
 ];
-const M=[["cards","📖 單字卡"],["test","📝 評量練習"],["listen","👂 聽音選圖"],["spell","✏️ 拼字"],["sent","🧩 句子排排看"],["abc","🔤 字母配對"],["qa","💬 看圖問答"],["tf","⭕ 聽聽對不對"],["miss","🔍 缺了哪個字母"],["dict","🎧 聽寫"],["memo","🃏 翻翻牌"],["hear","🔠 聽音找字母"],["speed","⏱️ 60 秒快問快答"]];
+const M=[["cards","📖 單字卡"],["test","📝 評量練習"],["listen","👂 聽音選圖"],["spell","✏️ 拼字"],["sent","🧩 句子排排看"],["abc","🔤 字母配對"],["qa","💬 看圖問答"],["tf","⭕ 聽聽對不對"],["miss","🔍 缺了哪個字母"],["dict","🎧 聽寫"],["memo","🃏 翻翻牌"],["hear","🔠 聽音找字母"],["speed","⏱️ 60 秒快問快答"],["kk","🗣️ KK 音標"]];
 const AZ="ABCDEFGHIJKLMNOPQRSTUVWXYZ",GL=["abc","hear"],key=x=>(GL.includes(x)?x:u)+":"+x;let tmr=null;
 let u=0,m="cards",qs=[],qi=0,score=0,first=true;
 const $=id=>document.getElementById(id),stage=$("stage");
@@ -117,8 +150,9 @@ function ss(k,v){try{localStorage.setItem("ww1:"+k,v)}catch(e){}}
 let rate=+gs("rate")||.8,vname=gs("voice")||"",vs=[];
 function voice(){return vs.find(v=>v.name==vname)||vs.find(v=>v.lang=="en-US")||vs[0]}
 let au=null;
-function speak(t){const k=t.toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");try{if(!au)au=new Audio();au.pause();au.onerror=()=>tts(t);au.src="audio/"+k+".mp3";au.playbackRate=rate<.7?.75:rate>=1?1.15:1;const p=au.play();if(p&&p.catch)p.catch(()=>{})}catch(e){tts(t)}}
-function tts(t){if(!canSpeak)return;try{const s=new SpeechSynthesisUtterance(t);s.lang="en-US";s.rate=rate;const v=voice();if(v){s.voice=v;s.lang=v.lang}speechSynthesis.cancel();speechSynthesis.speak(s)}catch(e){}}
+const LN={A:"A",B:"bee",C:"see",D:"dee",E:"ee",F:"eff",G:"gee",H:"aitch",I:"eye",J:"jay",K:"kay",L:"el",M:"em",N:"en",O:"oh",P:"pee",Q:"cue",R:"are",S:"ess",T:"tee",U:"you",V:"vee",W:"double you",X:"ex",Y:"why",Z:"zee"};
+function speak(t){if(canSpeak&&/^[a-z]$/i.test(t)){try{if(au)au.pause()}catch(e){}return tts(LN[t.toUpperCase()])}const k=t.toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");try{if(!au)au=new Audio();au.pause();au.onerror=()=>tts(t);au.src="audio/"+k+".mp3";au.playbackRate=rate<.7?.75:rate>=1?1.15:1;const p=au.play();if(p&&p.catch)p.catch(()=>{})}catch(e){tts(t)}}
+function tts(t,k){if(!canSpeak)return;try{const s=new SpeechSynthesisUtterance(t);s.lang="en-US";s.rate=rate*(k||1);const v=voice();if(v){s.voice=v;s.lang=v.lang}speechSynthesis.cancel();speechSynthesis.speak(s)}catch(e){}}
 function setUI(){const sp=[[.55,"🐢 慢"],[.8,"🙂 一般"],[1,"🐇 快"]];const cur=voice();
  $("set").innerHTML=`<span class="zh" style="flex:none">發音</span>`+sp.map(x=>`<button class="tab ${rate==x[0]?"on":""}" data-r="${x[0]}">${x[1]}</button>`).join("")+(false?`<select id="vsel" style="flex:none;font:inherit;font-size:15px;padding:8px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);max-width:200px">`+vs.map(v=>`<option value="${v.name}" ${cur&&v.name==cur.name?"selected":""}>${v.name}（${v.lang.slice(-2)=="GB"?"英式":v.lang.slice(-2)=="US"?"美式":v.lang}）</option>`).join("")+`</select>`:"")}
 function loadV(){try{vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}catch(e){vs=[]}setUI()}
@@ -136,29 +170,38 @@ function nav(){
 $("units").onclick=e=>{const b=e.target.closest("[data-u]");if(b){u=+b.dataset.u;start()}};
 $("modes").onclick=e=>{const b=e.target.closest("[data-m]");if(b){m=b.dataset.m;start()}};
 function start(){
- clearInterval(tmr);nav();qi=0;score=0;const un=U[u];
+ clearInterval(tmr);nav();qi=0;score=0;wrong=[];const un=U[u];
  if(m=="cards")return cards();
  if(m=="memo")return memo();
  if(m=="speed")return speed();
  if(m=="listen"||m=="spell"||m=="dict"||m=="miss")qs=shuf(un.w).slice(0,5);
+ if(m=="listen")qs=shuf(qs.concat(exQ(["read"],2).map(q=>Object.assign(q,{sec:"聽句子，選出正確的圖",say:q.rd,rd:0}))));
  if(m=="tf")qs=shuf(un.w.concat(un.w)).slice(0,8).map(w=>({w,s:Math.random()<.5?w:shuf(un.w.filter(v=>v!=w))[0]}));
  if(m=="hear")qs=shuf(AZ.split("")).slice(0,8);
- if(m=="qa")qs=buildQA();
+ if(m=="qa")qs=shuf(buildQA().concat(exQ(["dlg"],2)));
+ if(m=="kk")qs=shuf(shuf(un.w).slice(0,6).map((w,i)=>({w,t:i%2?"hear":"read"})).concat(shuf(AZ.split("")).slice(0,4).map((L,i)=>({L,t:i%2?"lhear":"lread"}))));
  if(m=="sent")qs=shuf(un.s);
  if(m=="abc")qs=shuf("ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")).slice(0,8);
  if(m=="test")qs=buildTest();
  ask();
 }
+const KK={one:"wʌn",two:"tu",three:"θri",four:"for",five:"faɪv",six:"sɪks",seven:"ˋsɛvən",eight:"et",nine:"naɪn",ten:"tɛn",
+angry:"ˋæŋgrɪ",happy:"ˋhæpɪ",sad:"sæd",hungry:"ˋhʌŋgrɪ",thirsty:"ˋθɝstɪ",ball:"bɔl",car:"kɑr",doll:"dɑl",kite:"kaɪt",robot:"ˋrobət","yo-yo":"ˋjoˏjo",
+blue:"blu",green:"grin",pink:"pɪŋk",purple:"ˋpɝpḷ",red:"rɛd",yellow:"ˋjɛlo","Christmas tree":"ˋkrɪsməs tri","Santa Claus":"ˋsæntə klɔz",snowman:"ˋsnoˏmæn",star:"stɑr",stocking:"ˋstɑkɪŋ"};
+const KL={A:"e",B:"bi",C:"si",D:"di",E:"i",F:"ɛf",G:"dʒi",H:"etʃ",I:"aɪ",J:"dʒe",K:"ke",L:"ɛl",M:"ɛm",N:"ɛn",O:"o",P:"pi",Q:"kju",R:"ɑr",S:"ɛs",T:"ti",U:"ju",V:"vi",W:"ˋdʌbḷju",X:"ɛks",Y:"waɪ",Z:"zi"};
+const KG=["BCDEGPTVZ","AHJK","FLMNSX","IY","QUW","OR"];
+const kk=w=>`[${KK[w[0]]}]`,kl=L=>`[${KL[L]}]`;
+function lOpts(L){const g=KG.find(x=>x.includes(L)),same=shuf(g.split("").filter(c=>c!=L)),rest=shuf(AZ.split("").filter(c=>c!=L&&!g.includes(c)));return shuf([L,...same.concat(rest).slice(0,2)])}
 function cards(){
  const un=U[u];
- stage.innerHTML=`<div class="grid">`+un.w.map((w,i)=>`<button class="wcard" data-s="${w[0]}">${pic(w)}<span class="en">${w[0]}</span><span class="zh">${w[1]}</span></button>`).join("")+`</div><div class="sec">💬 句型</div>`+un.s.map(s=>`<button class="sent" data-s="${s[0].replace(/"/g,"&quot;")}"><span class="en">🔊 ${s[0]}</span><span class="zh">${s[1]}</span></button>`).join("");
+ stage.innerHTML=`<div class="grid">`+un.w.map((w,i)=>`<button class="wcard" data-s="${w[0]}">${pic(w)}<span class="en">${w[0]}</span><span class="kk">${kk(w)}</span><span class="zh">${w[1]}</span></button>`).join("")+`</div><div class="sec">💬 句型</div>`+un.s.map(s=>`<button class="sent" data-s="${s[0].replace(/"/g,"&quot;")}"><span class="en">🔊 ${s[0]}</span><span class="zh">${s[1]}</span></button>`).join("");
 }
 stage.addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b)speak(b.dataset.s)});
 function head(){return `<div class="prog"><span>第 ${qi+1} / ${qs.length} 題</span><span>答對 ${score}</span></div>`}
 function ask(){
  if(qi>=qs.length)return end();
  first=true;const q=qs[qi],un=U[u];
- if(m=="test")return askT(q);
+ if(q&&q.opts)return askT(q);
  if(m=="tf"){
   stage.innerHTML=head()+`<div class="q">${pic(q.w)}<button class="say" data-s="${q.s[0]}">🔊 聽一聽</button><div class="zh">聽到的英文和圖片一樣嗎？</div></div><div class="grid"><button class="opt" data-a="y"><span class="em">⭕</span><span class="zh">一樣</span></button><button class="opt" data-a="n"><span class="em">❌</span><span class="zh">不一樣</span></button></div><div class="msg" id="msg"></div>`;
   speak(q.s[0]);return pick(q.w==q.s?"y":"n",q.w==q.s?`${q.w[0]}（${q.w[1]}）`:`聽到 ${q.s[0]}，圖片是 ${q.w[0]}`);
@@ -172,7 +215,21 @@ function ask(){
  if(m=="hear"){
   const opts=shuf([q,...shuf(AZ.split("").filter(c=>c!=q)).slice(0,3)]);
   stage.innerHTML=head()+`<div class="q"><button class="say" data-s="${q.toLowerCase()}">🔊 聽一聽</button><div class="zh">聽到的是哪個字母？</div></div><div class="grid">`+opts.map(c=>`<button class="opt" data-a="${c}"><span class="big" style="font-size:40px">${c}${c.toLowerCase()}</span></button>`).join("")+`</div><div class="msg" id="msg"></div>`;
-  speak(q.toLowerCase());return pick(q);
+  speak(q.toLowerCase());return pick(q,`${q}${q.toLowerCase()} ${kl(q)}`);
+ }
+ if(m=="kk"&&q.L){
+  const o=lOpts(q.L);
+  if(q.t=="lread"){stage.innerHTML=head()+`<div class="lab">看 KK 音標，選出正確的字母</div><div class="q"><div class="kk big2">${kl(q.L)}</div></div><div class="grid3">`+o.map(c=>`<button class="opt" data-a="${c}"><span class="big" style="font-size:36px">${c}${c.toLowerCase()}</span></button>`).join("")+`</div><div class="msg" id="msg"></div>`;
+   return pick(q.L,`${q.L}${q.L.toLowerCase()} ${kl(q.L)}`,q.L.toLowerCase())}
+  stage.innerHTML=head()+`<div class="lab">聽字母的發音，選出正確的 KK 音標</div><div class="q"><div class="big">${q.L}${q.L.toLowerCase()}</div><button class="say" data-s="${q.L.toLowerCase()}">🔊 聽一聽</button></div><div class="col">`+o.map(c=>`<button class="opt line kk" data-a="${c}">${kl(c)}</button>`).join("")+`</div><div class="msg" id="msg"></div>`;
+  speak(q.L.toLowerCase());return pick(q.L,`${q.L}${q.L.toLowerCase()} ${kl(q.L)}`);
+ }
+ if(m=="kk"){
+  const W=un.w,o=shuf([q.w,...shuf(W.filter(v=>v!=q.w)).slice(0,2)]);
+  if(q.t=="read"){stage.innerHTML=head()+`<div class="lab">看 KK 音標，選出正確的單字</div><div class="q"><div class="kk big2">${kk(q.w)}</div></div><div class="col">`+o.map(v=>`<button class="opt line" data-a="${v[0]}">${v[0]}</button>`).join("")+`</div><div class="msg" id="msg"></div>`;
+   return pick(q.w[0],`${q.w[0]}（${q.w[1]}）`,q.w[0])}
+  stage.innerHTML=head()+`<div class="lab">聽發音，選出正確的 KK 音標</div><div class="q">${pic(q.w)}<button class="say" data-s="${q.w[0]}">🔊 聽一聽</button></div><div class="col">`+o.map(v=>`<button class="opt line kk" data-a="${v[0]}">${kk(v)}</button>`).join("")+`</div><div class="msg" id="msg"></div>`;
+  speak(q.w[0]);return pick(q.w[0],`${q.w[0]} ${kk(q.w)}`);
  }
  if(m=="qa"){
   stage.innerHTML=head()+`<div class="q">${q.p}<button class="say" data-s="${q.q}">🔊 ${q.q}</button><div class="zh">選出正確的回答</div></div><div class="col">`+q.o.map(a=>`<button class="opt line" data-a="${a}">${a}</button>`).join("")+`</div><div class="msg" id="msg"></div>`;
@@ -185,7 +242,7 @@ function ask(){
  }else if(m=="abc"){
   const low=Math.random()<.5,show=low?q.toLowerCase():q,ans=low?q:q.toLowerCase();
   const pool=shuf("ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").filter(c=>c!=q)).slice(0,3).map(c=>low?c:c.toLowerCase());
-  stage.innerHTML=head()+`<div class="q"><div class="big">${show}</div><button class="say" data-s="${q.toLowerCase()}">🔊</button><div class="zh">找出它的${low?"大寫":"小寫"}</div></div><div class="grid">`+shuf([ans,...pool]).map(c=>`<button class="opt" data-a="${c}"><span class="big" style="font-size:44px">${c}</span></button>`).join("")+`</div><div class="msg" id="msg"></div>`;
+  stage.innerHTML=head()+`<div class="q"><div class="big">${show}</div><div class="kk" style="font-size:20px">${kl(q)}</div><button class="say" data-s="${q.toLowerCase()}">🔊</button><div class="zh">找出它的${low?"大寫":"小寫"}</div></div><div class="grid">`+shuf([ans,...pool]).map(c=>`<button class="opt" data-a="${c}"><span class="big" style="font-size:44px">${c}</span></button>`).join("")+`</div><div class="msg" id="msg"></div>`;
   pick(ans);
  }else{
   const isS=m=="sent",isD=m=="dict",text=q[0];
@@ -216,14 +273,15 @@ function done(rev){
 }
 function endM(st,txt){
  clearInterval(tmr);save(key(m),st);nav();
- stage.innerHTML=`<div class="end"><div class="stars">${"⭐".repeat(st)}</div><div class="en">${st==3?"太棒了！":st==2?"很不錯！再挑戰一次":"加油！多練習幾次"}</div><div class="zh">${txt}</div><button class="go" id="again">再玩一次</button></div>`;
+ stage.innerHTML=`<div class="end"><div class="stars">${"⭐".repeat(st)}</div><div class="en">${st==3?"太棒了"+NN()+"！":st==2?"很不錯"+NN()+"！再挑戰一次":"加油"+NN()+"！多練習幾次"}</div><div class="zh">${txt}</div><button class="go" id="again">再玩一次</button>${window.AV?AV.gift(st):""}</div>`;
  $("again").onclick=start;
 }
-const NAMES=["Amy","Ben","Tom","Lily","Sam","Kate"];
+const NAMES=["Amy","Ben","Tom","Lily","Sam","Kate"],NN=()=>window.AV&&AV.name()?"，"+AV.esc(AV.name()):"",MYN=()=>{const n=window.AV?AV.name():"";return /^[A-Za-z][A-Za-z .\-]{0,11}$/.test(n)?n.replace(/\s+/g," "):""};
 function buildQA(){
  const W=shuf(U[u].w).slice(0,5),mk=(p,q,a,ds)=>({p,q,a,o:shuf([a,...shuf(ds.filter(d=>d!=a)).slice(0,2)])});
  const art=w=>w[0]=="Santa Claus"?"It's Santa Claus.":`It's a ${w[0]}.`;
- if(u==0)return shuf(NAMES).slice(0,5).map(n=>mk(`<div class="em">🧒</div><div class="en">${n}</div>`,"What's your name?",`My name is ${n}.`,NAMES.map(x=>`My name is ${x}.`).concat(["I'm nine years old.","It's a robot."])));
+ if(u==0){const me=MYN(),ns=shuf(NAMES.filter(x=>x.toLowerCase()!=me.toLowerCase())),q=n=>mk(`<div class="em">🧒</div><div class="en">${n}</div>`,"What's your name?",`My name is ${n}.`,NAMES.concat(me?[me]:[]).map(x=>`My name is ${x}.`).concat(["I'm nine years old.","It's a robot."]));
+  if(!me)return ns.slice(0,5).map(q);const s=AV.state();return shuf(ns.slice(0,4).map(q)).concat(mk(`<div class="gav">${AV.me()}</div><div class="zh">這是你自己！</div>`,"What's your name?",`My name is ${me}.`,NAMES.map(x=>`My name is ${x}.`).concat(["I'm nine years old."])))}
  if(u==1)return W.map(w=>mk(`<div class="em">🎂</div><div class="big">${w[2]}</div><div class="zh">${w[1]} 歲</div>`,"How old are you?",`I'm ${w[0]} years old.`,U[1].w.map(v=>`I'm ${v[0]} years old.`).concat(["My name is Amy."])));
  if(u==2)return W.map(w=>{const yes=Math.random()<.5,as=yes?w:shuf(U[2].w.filter(v=>v!=w))[0];return mk(`${pic(w)}<div class="zh">我現在覺得${w[1].replace(/的$/,"")}</div>`,`Are you ${as[0]}?`,yes?"Yes, I am.":"No, I'm not.",["Yes, I am.","No, I'm not.","I'm sorry."])});
  if(u==4)return W.map(w=>mk(pic(w),"What color is it?",`It's ${w[0]}.`,U[4].w.map(v=>`It's ${v[0]}.`).concat(["It's a robot."])));
@@ -258,7 +316,7 @@ function end(){
  if(m=="test")return endT();
  const r=score/qs.length,st=r>=.99?3:r>=.6?2:1;
  save(key(m),st);nav();
- stage.innerHTML=`<div class="end"><div class="stars">${"⭐".repeat(st)}</div><div class="en">${st==3?"太棒了！全部答對":st==2?"很不錯！再挑戰一次":"加油！多練習幾次"}</div><div class="zh">一次就答對 ${score} / ${qs.length} 題</div><button class="go" id="again">再玩一次</button></div>`;
+ stage.innerHTML=`<div class="end"><div class="stars">${"⭐".repeat(st)}</div><div class="en">${st==3?"太棒了"+NN()+"！全部答對":st==2?"很不錯"+NN()+"！再挑戰一次":"加油"+NN()+"！多練習幾次"}</div><div class="zh">一次就答對 ${score} / ${qs.length} 題</div><button class="go" id="again">再玩一次</button>${window.AV?AV.gift(st):""}</div>`;
  $("again").onclick=start;
 }
 const X=[
@@ -284,10 +342,50 @@ function buildTest(){
  while(L.length<10){const i=Math.random()*24|0,low=Math.random()<.5,f=c=>low?c.toLowerCase():c,a=AB[i+2];
   const d=shuf(AB.split("").filter(c=>c!=a&&c!=AB[i]&&c!=AB[i+1])).slice(0,2);
   L.push({sec:"字母｜選出下一個字母",q:`<div class="big" style="font-size:44px">${f(AB[i])} ${f(AB[i+1])} ＿</div>`,grid:1,opts:shuf([a,...d]).map(c=>({h:`<span class="big" style="font-size:36px">${f(c)}</span>`,ok:c==a})),rev:`${f(AB[i])} ${f(AB[i+1])} ${f(a)}`})}
- return L.slice(0,10);
+ return L.slice(0,8).concat(exQ(["look","dlg","read","id","sc"],4));
+}
+// 考卷題型（原創題，依學校考卷題型：看圖選字、看圖完成對話、讀句子選圖、看學生證）→ 混進評量練習、看圖問答、聽音選圖
+const SC=[{p:"🧒💥🤕",c:"朋友跌倒了",a:"Are you OK?"},{p:"🧒🎁👧",c:"送禮物給朋友",a:"This is for you."},{p:"👩🍪🧒",c:"把餅乾拿給弟弟",a:"Here you are."},{p:"👧💬「Thank you.」",c:"朋友跟你說謝謝",a:"You're welcome."},{p:"🎁😊",c:"收到朋友的禮物",a:"Thank you."},{p:"🧒😮🍽️",c:"想知道朋友餓不餓",a:"Are you hungry?"}];
+const NUMS=U[0].w.concat(U[1].w),FEEL=U[2].w,NM=[["Ben","👦"],["Kate","👧"],["Tom","👦"],["Lily","👧"],["Sam","👦"],["Mia","👧"],["Max","👦"],["Ivy","👧"]];
+const cake=n=>`<span class="em">🎂</span><span class="big" style="font-size:30px">${n}</span>`,tag=x=>`<span class="em">${x[1]}</span><span class="ntag">${x[0]}</span>`;
+function exQ(kinds,n){
+ const o3=(a,pool)=>shuf([a,...shuf(pool.filter(v=>v!=a)).slice(0,2)]),one=a=>shuf(a)[0];
+ const TOY=U[3].w,COL=U[4].w,XM=U[5].w,AGE=NUMS.slice(5),art=w=>w[0]=="Santa Claus"?"Santa Claus":"a "+w[0];
+ const S1="看圖，選出正確的單字",S2="看圖，選出最適當的答案",S3="讀句子，選出相對應的圖片",S4="看學生證，選出正確的答案";
+ const look=(pool,sec=S1)=>()=>{const w=one(pool),num=typeof w[2]=="string"&&/^\d+$/.test(w[2]);return {sec,q:num?`<div class="big">${w[2]}</div>`:pic(w),opts:o3(w,pool).map(v=>({h:v[0],ok:v==w})),rev:`${num?w[2]:w[1]} → ${w[0]}`}};
+ const zh=pool=>()=>{const w=one(pool);return {sec:"看中文，選出正確的英文",q:`<div class="big" style="font-size:40px">${w[1]}</div>`,opts:o3(w,pool).map(v=>({h:v[0],ok:v==w})),rev:`${w[1]} → ${w[0]}`}};
+ const tx=(a,ds)=>shuf([a,...shuf(ds.filter(d=>d!=a)).slice(0,2)]).map(h=>({h,ok:h==a}));
+ const D={d_notI:()=>{const f=shuf(FEEL),t=f[0],as=f[1];return {sec:S2,q:`${pic(t)}<div class="dlg">A: Are you ${as[0]}?<br>B: No, I'm not. I'm ____.</div>`,rd:`Are you ${as[0]}? No, I'm not. I'm ${t[0]}.`,opts:o3(t,FEEL).map(v=>({h:v[0],ok:v==t})),rev:`圖片是${t[1].replace(/的$/,"")} → No, I'm not. I'm ${t[0]}.`}},
+  d_yn:()=>{const t=one(FEEL),yes=Math.random()<.5,as=yes?t:one(FEEL.filter(v=>v!=t)),a=yes?"Yes, I am.":"No, I'm not.";return {sec:S2,q:`${pic(t)}<div class="dlg">A: Are you ${as[0]}?<br>B: ____</div>`,rd:`Are you ${as[0]}?`,opts:tx(a,["Yes, I am.","No, I'm not.","I'm fine.","Thank you."]),rev:`圖片是${t[1].replace(/的$/,"")}，問 ${as[0]} → ${a}`}},
+  d_age:()=>{const n=one(AGE),a=`I'm ${n[0]}.`;return {sec:S2,q:`${cake(n[2])}<div class="dlg">A: How old are you?<br>B: ____</div>`,rd:"How old are you?",opts:tx(a,["I'm fine.",`I'm ${one(NM)[0]}.`,"Yes, I am."]),rev:`問幾歲 → ${a}（I'm fine. 是回答「你好嗎」）`}},
+  d_name:()=>{const k=shuf(NM),a=`I'm ${k[0][0]}.`;return {sec:S2,q:`${tag(k[0])}<div class="dlg">A: What's your name?<br>B: ____</div>`,rd:"What's your name?",opts:tx(a,[`I'm ${k[1][0]}.`,`I'm ${one(AGE)[0]}.`]),rev:`名牌是 ${k[0][0]} → ${a}`}},
+  d_sc:()=>{const sc=one(SC);return {sec:"看圖，選出最適當的一句話",q:`<div class="em" style="font-size:40px">${sc.p}</div><div class="zh">${sc.c}</div>`,opts:o3(sc,SC).map(v=>({h:v.a,ok:v==sc})),rev:`${sc.c} → ${sc.a}`}},
+  d_toy:()=>{const w=one(TOY),a=`It's ${art(w)}.`;return {sec:S2,q:`${pic(w)}<div class="dlg">A: What's this?<br>B: ____</div>`,rd:"What's this?",opts:o3(w,TOY).map(v=>({h:`It's ${art(v)}.`,ok:v==w})),rev:`${w[1]} → ${a}`}},
+  d_col:()=>{const w=one(COL),a=`It's ${w[0]}.`;return {sec:S2,q:`${pic(w)}<div class="dlg">A: What color is it?<br>B: ____</div>`,rd:"What color is it?",opts:o3(w,COL).map(v=>({h:`It's ${v[0]}.`,ok:v==w})),rev:`${w[1]} → ${a}`}},
+  d_xm:()=>{const w=one(XM),a=`It's ${art(w)}.`;return {sec:S2,q:`${pic(w)}<div class="dlg">A: What's this?<br>B: ____</div>`,rd:"What's this?",opts:o3(w,XM).map(v=>({h:`It's ${art(v)}.`,ok:v==w})),rev:`${w[1]} → ${a}`}},
+  r_feel:()=>{const f=one(FEEL);return {sec:S3,q:`<div class="en">I'm ${f[0]}.</div>`,rd:`I'm ${f[0]}.`,grid:1,opts:o3(f,FEEL).map(v=>({h:pic(v),ok:v==f})),rev:`I'm ${f[0]}. → ${f[1]}`}},
+  r_age:()=>{const g=one(AGE);return {sec:S3,q:`<div class="en">I'm ${g[0]} years old.</div>`,rd:`I'm ${g[0]} years old.`,grid:1,opts:o3(g,AGE).map(v=>({h:cake(v[2]),ok:v==g})),rev:`I'm ${g[0]} years old. → ${g[2]} 歲`}},
+  r_name:()=>{const k=shuf(NM).slice(0,3);return {sec:S3,q:`<div class="en">My name is ${k[0][0]}.</div>`,rd:`My name is ${k[0][0]}.`,grid:1,opts:shuf(k).map(v=>({h:tag(v),ok:v==k[0]})),rev:`My name is ${k[0][0]}. → 名牌 ${k[0][0]}`}},
+  r_toy:()=>{const w=one(TOY);return {sec:S3,q:`<div class="en">It's ${art(w)}.</div>`,rd:`It's ${art(w)}.`,grid:1,opts:o3(w,TOY).map(v=>({h:pic(v),ok:v==w})),rev:`It's ${art(w)}. → ${w[1]}`}},
+  r_col:()=>{const w=one(COL);return {sec:S3,q:`<div class="en">It's ${w[0]}.</div>`,rd:`It's ${w[0]}.`,grid:1,opts:o3(w,COL).map(v=>({h:pic(v),ok:v==w})),rev:`It's ${w[0]}. → ${w[1]}`}},
+  r_sc:()=>{const sc=one(SC);return {sec:S3,q:`<div class="en">${sc.a}</div>`,rd:sc.a,grid:1,opts:o3(sc,SC).map(v=>({h:`<span style="font-size:24px">${v.p}</span>`,ok:v==sc})),rev:`${sc.a} → ${sc.c}`}}};
+ const kids=shuf(NM).slice(0,4),ages=shuf(AGE).slice(0,4);
+ const cards=`<div class="ids">`+kids.map((k,i)=>`<div class="idc"><span class="em">${k[1]}</span><div>Name: <b>${k[0]}</b><br>Age: <b>${ages[i][2]}</b></div></div>`).join("")+`</div>`;
+ const ix=shuf([0,1,2,3]);
+ const ID=[()=>{const i=ix[0];return {sec:S4,q:cards+`<div class="dlg">A: How old are you, ${kids[i][0]}?<br>B: I'm ____ years old.</div>`,opts:o3(ages[i],ages).map(v=>({h:v[0],ok:v==ages[i]})),rev:`${kids[i][0]} 是 ${ages[i][2]} 歲 → ${ages[i][0]}`}},()=>{const i=ix[1];return {sec:S4,q:cards+`<div class="dlg">A: How old are you, ____?<br>B: I'm ${ages[i][0]}.</div>`,opts:o3(kids[i],kids).map(v=>({h:v[0],ok:v==kids[i]})),rev:`${ages[i][2]} 歲的是 ${kids[i][0]}`}},()=>{const i=ix[2],yes=Math.random()<.5,g=yes?ages[i]:one(AGE.filter(v=>v!=ages[i])),a=yes?"Yes, I am.":"No, I'm not.";return {sec:S4,q:cards+`<div class="dlg">A: Are you ${g[0]}, ${kids[i][0]}?<br>B: ____</div>`,opts:tx(a,["Yes, I am.","No, I'm not.",`I'm ${kids[i][0]}.`]),rev:`${kids[i][0]} 是 ${ages[i][2]} 歲，問 ${g[0]} → ${a}`}},()=>{const i=ix[3],a=`My name is ${kids[i][0]}.`;return {sec:S4,q:cards+`<div class="dlg">A: What's your name? (${ages[i][2]} 歲的小朋友)<br>B: ____</div>`,opts:tx(a,kids.filter((k,j)=>j!=i).map(k=>`My name is ${k[0]}.`)),rev:`${ages[i][2]} 歲的是 ${kids[i][0]} → ${a}`}}],SCQ=[D.d_sc,D.r_sc];
+ const P=[
+  {look:[look(U[0].w)],dlg:[D.d_name,D.d_name],read:[D.r_name],id:[ID[3]]},
+  {look:[look(U[1].w)],dlg:[D.d_age,D.d_age],read:[D.r_age],id:[ID[0],ID[1],ID[2]]},
+  {look:[look(FEEL),zh(FEEL)],dlg:[D.d_notI,D.d_yn],read:[D.r_feel]},
+  {look:[look(TOY),zh(TOY)],dlg:[D.d_toy],read:[D.r_toy]},
+  {look:[look(COL)],dlg:[D.d_col],read:[D.r_col]},
+  {look:[look(XM)],dlg:[D.d_xm],read:[]}][u];P.sc=SCQ;
+ const out=[];let pool=[];
+ for(let t=0;out.length<n&&t<40;t++){if(!pool.length)pool=shuf(kinds.filter(k=>P[k]&&P[k].length));if(!pool.length)break;const k=pool.pop(),q=one(P[k])();if(!out.some(o=>o.rev==q.rev))out.push(q)}
+ return out;
 }
 function askT(q){
- stage.innerHTML=head()+`<div class="lab">${q.sec}</div><div class="q">${q.say?`<button class="say" data-s="${q.say}">🔊 聽一聽</button>`:q.q}</div><div id="ops" class="${q.grid?"grid3":"col"}">`+q.opts.map((o,i)=>`<button class="opt ${q.grid?"":"line"}" data-i="${i}">${o.h}</button>`).join("")+`</div><div class="msg" id="msg"></div>`;
+ stage.innerHTML=head()+`<div class="lab">${q.sec}</div><div class="q">${q.say?`<button class="say" data-s="${q.say}">🔊 聽一聽</button>`:q.q}${q.rd?`<button class="say sm" data-s="${q.rd.replace(/"/g,"&quot;")}">🔊 唸給我聽</button>`:""}</div><div id="ops" class="${q.grid?"grid3":"col"}">`+q.opts.map((o,i)=>`<button class="opt ${q.grid?"":"line"}" data-i="${i}">${o.h}</button>`).join("")+`</div><div class="msg" id="msg"></div>`;
  if(q.say)speak(q.say);
  let lock=false;
  $("ops").onclick=e=>{const b=e.target.closest(".opt");if(!b||lock)return;lock=true;const o=q.opts[+b.dataset.i];
@@ -297,8 +395,8 @@ function askT(q){
 }
 function endT(){
  const pts=Math.round(score/qs.length*100),st=pts>=90?3:pts>=60?2:1;
- save(u+":test",st);nav();
- stage.innerHTML=`<div class="end"><div class="stars">${"⭐".repeat(st)}</div><div class="score">${pts} 分</div><div class="zh">${U[u].n}・答對 ${score} / ${qs.length} 題</div><button class="go" id="again">再考一次</button></div>`+(wrong.length?`<div class="sec">📌 要再複習的題目</div>`+wrong.map(r=>`<div class="sent">${r}</div>`).join(""):"");
+ save(key(m),st);nav();
+ stage.innerHTML=`<div class="end"><div class="stars">${"⭐".repeat(st)}</div><div class="score">${pts} 分</div><div class="zh">${NN()?AV.esc(AV.name())+"・":""}${U[u].n}・答對 ${score} / ${qs.length} 題</div><button class="go" id="again">再考一次</button>${window.AV?AV.gift(st):""}</div>`+(wrong.length?`<div class="sec">📌 要再複習的題目</div>`+wrong.map(r=>`<div class="sent">${r}</div>`).join(""):"");
  $("again").onclick=start;
 }
 start();

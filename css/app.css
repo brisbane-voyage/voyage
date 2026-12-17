@@ -259,3 +259,89 @@ body{overscroll-behavior-y:none}
 .tbl{border-collapse:collapse;font-size:14px;width:100%}
 .tbl th,.tbl td{border:1px solid var(--line);padding:6px 8px;text-align:center}
 .tbl th{background:var(--sea)}
+
+/* ================= 3D 立體版（2026-12） =================
+   角色：js/mon3d.js（three.js）畫在 .mon-stage 裡；沒有 WebGL 時顯示 .fb 的表情符號。
+   介面：按鈕、卡片、地圖釘子加上光影與厚度，像手遊。 */
+:root{--glass:rgba(255,255,255,.55);--hi:rgba(255,255,255,.65);--depth:0 10px 22px -8px rgba(16,40,80,.35),0 2px 0 rgba(255,255,255,.8) inset}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--glass:rgba(255,255,255,.08);--hi:rgba(255,255,255,.18);--depth:0 12px 26px -8px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.12) inset}}
+:root[data-theme="dark"]{--glass:rgba(255,255,255,.08);--hi:rgba(255,255,255,.18);--depth:0 12px 26px -8px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.12) inset}
+
+/* 角色舞台 */
+.mon-stage{position:relative;display:grid;place-items:center;flex:none}
+.mon-stage canvas.m3{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.mon-stage.m3-on .fb{visibility:hidden}
+.mon-stage .fb{font-size:44px;line-height:1}
+
+/* 首頁主角：VOX 站在小島上 */
+.hero.hero-3d{display:flex;align-items:center;gap:6px;padding:6px 0 4px;margin:0 -4px;border-radius:26px;
+  background:radial-gradient(120% 90% at 20% 15%,rgba(255,255,255,.75),transparent 60%),linear-gradient(170deg,#bfe6ff 0%,#8fd0ff 55%,#4fa8f0 100%);
+  box-shadow:0 16px 30px -14px rgba(30,111,217,.55),0 2px 0 rgba(255,255,255,.7) inset;color:#0d2543;overflow:hidden}
+:root[data-theme="dark"] .hero.hero-3d{background:radial-gradient(120% 90% at 20% 15%,rgba(120,180,255,.25),transparent 60%),linear-gradient(170deg,#163a66,#0f2a4c 60%,#0a1d36);color:var(--ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hero.hero-3d{background:radial-gradient(120% 90% at 20% 15%,rgba(120,180,255,.25),transparent 60%),linear-gradient(170deg,#163a66,#0f2a4c 60%,#0a1d36);color:var(--ink)}}
+.hero-stage{width:44%;max-width:190px;aspect-ratio:5/6}
+.hero-stage .fb{font-size:64px}
+.hero-txt{flex:1;min-width:0;padding:12px 14px 12px 0}
+.hero.hero-3d h1{font-size:27px;text-shadow:0 2px 0 rgba(255,255,255,.6)}
+.hero.hero-3d p{color:inherit;opacity:.82;font-size:14px}
+.hero-tip{display:inline-block;margin-top:8px;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--glass);backdrop-filter:blur(4px)}
+
+/* 課程中的小夥伴 */
+.lesson-top .buddy{width:64px;height:64px;margin:-12px -6px -12px -4px}
+.lesson-top .buddy .fb{font-size:30px}
+.lesson-top .prog{box-shadow:0 2px 3px rgba(0,0,0,.15) inset}
+
+/* 結算畫面：VOX 歡呼或嘆氣 */
+.result .result-mon{width:190px;height:190px;margin:0 auto -6px;font-size:inherit}
+.result .result-mon .fb{font-size:72px}
+
+/* 每座島的島主 */
+.world-head.has-boss{flex-direction:row;align-items:center;gap:10px;padding:10px 10px 12px;margin:0 2px 6px;border-radius:24px;
+  background:linear-gradient(160deg,var(--card),color-mix(in srgb,var(--sea) 70%,var(--card)));box-shadow:var(--depth);border:2px solid var(--line)}
+.world-head .wh-txt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.boss-wrap{display:flex;flex-direction:column;align-items:center;flex:none;width:118px}
+.boss{width:118px;height:108px;border-radius:20px;background:radial-gradient(80% 60% at 50% 30%,rgba(255,255,255,.9),transparent 70%),radial-gradient(70% 40% at 50% 100%,color-mix(in srgb,var(--ocean) 35%,transparent),transparent 70%)}
+:root[data-theme="dark"] .boss{background:radial-gradient(80% 60% at 50% 30%,rgba(120,180,255,.18),transparent 70%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .boss{background:radial-gradient(80% 60% at 50% 30%,rgba(120,180,255,.18),transparent 70%)}}
+.boss-name{font-size:11px;font-weight:900;color:var(--ink-soft);text-align:center;line-height:1.2;margin-top:2px}
+
+/* 立體地圖：海道會流動、關卡是發亮的寶石球 */
+.sea-path::before{background-size:100% 28px;animation:flow 1.8s linear infinite}
+@keyframes flow{to{background-position:0 28px}}
+.pin{position:relative;border:none;color:var(--ink);
+  background:radial-gradient(circle at 32% 26%,var(--hi) 0 12%,transparent 34%),radial-gradient(circle at 50% 60%,var(--card),color-mix(in srgb,var(--line) 85%,#7f9bbd));
+  box-shadow:0 7px 0 color-mix(in srgb,var(--line) 70%,#5d7aa0),0 14px 18px -6px rgba(16,40,80,.45),inset 0 -6px 10px rgba(0,0,0,.12)}
+.pin::after{content:"";position:absolute;left:50%;bottom:-18px;width:62%;height:10px;margin-left:-31%;border-radius:50%;background:radial-gradient(rgba(10,30,60,.28),transparent 70%);pointer-events:none}
+.node.done .pin{background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.7) 0 10%,transparent 32%),radial-gradient(circle at 50% 60%,#5fe3a1,var(--leaf-dark));
+  box-shadow:0 7px 0 #17784a,0 14px 18px -6px rgba(16,90,50,.5),inset 0 -6px 10px rgba(0,0,0,.15);border:none}
+.node.now .pin{background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.7) 0 10%,transparent 32%),radial-gradient(circle at 50% 60%,#6fb3ff,var(--ocean-dark));
+  box-shadow:0 7px 0 #0f3f80,0 0 0 6px color-mix(in srgb,var(--sun) 55%,transparent),0 0 26px 6px color-mix(in srgb,var(--sun) 55%,transparent),inset 0 -6px 10px rgba(0,0,0,.18);border:none}
+.pin:active{transform:translateY(5px);box-shadow:0 2px 0 color-mix(in srgb,var(--line) 70%,#5d7aa0),inset 0 -4px 8px rgba(0,0,0,.15)}
+.node .label b{text-shadow:0 1px 0 var(--hi)}
+
+/* 卡片：厚度＋柔光 */
+.card,.goal,.install,.mathlink{box-shadow:var(--depth);background:linear-gradient(180deg,color-mix(in srgb,#fff 35%,var(--card)),var(--card) 40%)}
+:root[data-theme="dark"] .card,:root[data-theme="dark"] .goal,:root[data-theme="dark"] .install,:root[data-theme="dark"] .mathlink{background:linear-gradient(180deg,color-mix(in srgb,#fff 6%,var(--card)),var(--card) 40%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .card,:root:not([data-theme="light"]) .goal,:root:not([data-theme="light"]) .install,:root:not([data-theme="light"]) .mathlink{background:linear-gradient(180deg,color-mix(in srgb,#fff 6%,var(--card)),var(--card) 40%)}}
+.goal .ring{box-shadow:0 4px 8px rgba(0,0,0,.18),inset 0 2px 0 rgba(255,255,255,.5)}
+.install .ico,.mathlink .ico{box-shadow:0 4px 0 rgba(0,0,0,.18),inset 0 2px 0 rgba(255,255,255,.4)}
+
+/* 按鈕：亮面膠囊 */
+.cta,.play{background:linear-gradient(180deg,#6fb3ff 0%,var(--ocean) 48%,var(--ocean-dark) 100%);
+  box-shadow:0 6px 0 #0f3f80,0 12px 18px -6px rgba(16,60,130,.55),inset 0 2px 0 rgba(255,255,255,.45);text-shadow:0 1px 0 rgba(0,0,0,.2)}
+.cta:active,.play:active,.play.playing{transform:translateY(5px);box-shadow:0 1px 0 #0f3f80,inset 0 2px 0 rgba(255,255,255,.3)}
+.cta.ghost,.play.sm{background:linear-gradient(180deg,color-mix(in srgb,#fff 45%,var(--card)),var(--card));text-shadow:none;
+  box-shadow:0 5px 0 var(--line),0 10px 14px -8px rgba(16,40,80,.35),inset 0 2px 0 var(--hi)}
+.install button,.mathlink .go{background:linear-gradient(180deg,#ffd27a,var(--sun));box-shadow:0 4px 0 #d9931f,0 8px 12px -6px rgba(180,110,10,.5),inset 0 2px 0 rgba(255,255,255,.55)}
+.opt{background:linear-gradient(180deg,color-mix(in srgb,#fff 40%,var(--card)),var(--card));box-shadow:0 5px 0 var(--line),0 10px 14px -10px rgba(16,40,80,.35),inset 0 2px 0 var(--hi)}
+.opt.sel{box-shadow:0 5px 0 var(--ocean-dark),0 0 0 3px color-mix(in srgb,var(--ocean) 30%,transparent),inset 0 2px 0 var(--hi)}
+.opt.ok{background:linear-gradient(180deg,color-mix(in srgb,var(--leaf) 30%,#fff),color-mix(in srgb,var(--leaf) 20%,var(--card)));box-shadow:0 5px 0 var(--leaf-dark),inset 0 2px 0 rgba(255,255,255,.5)}
+.opt.bad{background:linear-gradient(180deg,color-mix(in srgb,var(--coral) 25%,#fff),color-mix(in srgb,var(--coral) 18%,var(--card)));box-shadow:0 5px 0 var(--coral),inset 0 2px 0 rgba(255,255,255,.5)}
+.chip{box-shadow:0 3px 0 var(--line),inset 0 2px 0 var(--hi)}
+.chip.on{background:linear-gradient(180deg,#ffd27a,var(--sun));box-shadow:0 3px 0 #d9931f,inset 0 2px 0 rgba(255,255,255,.55)}
+.blk{background:linear-gradient(180deg,color-mix(in srgb,#fff 35%,var(--sea)),var(--sea));box-shadow:0 5px 0 var(--sea-deep),inset 0 2px 0 var(--hi)}
+.bar-btn{box-shadow:0 3px 0 var(--line),inset 0 2px 0 var(--hi);background:linear-gradient(180deg,color-mix(in srgb,#fff 40%,var(--card)),var(--card))}
+.stat{text-shadow:0 1px 0 var(--hi)}
+
+@media (prefers-reduced-motion:reduce){.sea-path::before{animation:none}}
+@media (max-width:360px){.boss-wrap,.boss{width:96px}.boss{height:92px}.hero-stage{width:40%}}

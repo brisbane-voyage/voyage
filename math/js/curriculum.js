@@ -5,16 +5,16 @@ const {g2,g3,g4,g5,g6,m258,m3697,mAll,NB}=window.MQ_GEN;
 window.MQ_WORLDS=[
 {g:2,name:'新手村',sub:'二年級',color:'#2EB872',dark:'#1E8F56',icon:'🏡',maps:[
   {t:'1000 以內的數',d:'百、十、一的位值，數數與比大小',icon:'🔢',boss:'數字史萊姆',gens:[g2.place,g2.digit,NB.digits3,g2.count,g2.money,g2.cmp,g2.most]},
-  {t:'加加減減',d:'二、三位數加減（進位、退位）',icon:'➕',boss:'加減蘑菇王',gens:[g2.add2,g2.sub2,NB.sop2a,g2.add3,g2.sub3,NB.life2a,NB.op2,g2.miss,g2.word,NB.expr2]},
-  {t:'乘法練習場（一）',d:'2、5、4、8 的乘法',icon:'✖️',boss:'跳跳兔隊長',gens:[m258.rep,m258.mul,m258.miss,m258.cmp,m258.word,NB.shop2m]},
-  {t:'乘法練習場（二）',d:'3、6、9、7、1、0 的乘法',icon:'🧮',boss:'九九蛇',gens:[m3697.rep,m3697.mul,m3697.miss,m3697.cmp,mAll.word,NB.sop2,NB.op2]},
+  {t:'加加減減',d:'二、三位數加減（進位、退位）',icon:'➕',boss:'加減蘑菇王',gens:[g2.add2,g2.sub2,NB.sop2a,g2.add3,g2.sub3,NB.life2a,NB.op2,g2.miss,g2.word,NB.two2a,NB.expr2]},
+  {t:'乘法練習場（一）',d:'2、5、4、8 的乘法',icon:'✖️',boss:'跳跳兔隊長',lesson:[2,5,4,8],gens:[m258.arr,m258.rep,m258.skip,m258.mul,m258.miss,m258.comm,m258.cmp,m258.table,m258.word,NB.shop2m]},
+  {t:'乘法練習場（二）',d:'3、6、9、7、1、0 的乘法',icon:'🧮',boss:'九九蛇',lesson:[3,6,9,7,1,0],gens:[m3697.arr,m3697.rep,m3697.skip,m3697.mul,m3697.miss,m3697.comm,m3697.cmp,m3697.table,mAll.word,NB.two2,NB.sop2,NB.op2]},
   {t:'長度與時間',d:'公尺與公分、認識時鐘、時間量',icon:'⏰',boss:'滴答鐘怪',gens:[g2.cmm,g2.len,g2.clock,g2.dur,g2.days,g2.clock]},
-  {t:'村莊市集',d:'錢幣、兩步驟問題、平分與分數初步',icon:'🛒',boss:'糖果大盜',gens:[g2.change,NB.shop2,NB.life2,g2.two,g2.mulplus,NB.sop2,NB.expr2,g2.share,g2.unitfrac,NB.life2]},
+  {t:'村莊市集',d:'錢幣、兩步驟問題、平分與分數初步',icon:'🛒',boss:'糖果大盜',gens:[g2.change,NB.shop2,NB.life2,g2.two,g2.mulplus,NB.sop2,NB.expr2,g2.share,NB.two2,g2.unitfrac,NB.life2]},
 ]},
 {g:3,name:'冒險森林',sub:'三年級',color:'#0FA3A3',dark:'#0A7878',icon:'🌲',maps:[
   {t:'一萬以內的數',d:'四位數位值、加減與比大小',icon:'🍄',boss:'千年樹精',gens:[g3.place,NB.digits4,g3.cmp,g3.add,g3.sub,g3.word,NB.life3a,g3.miss]},
-  {t:'乘法小徑',d:'二、三位數乘以一位數',icon:'🌿',boss:'倍增藤蔓',gens:[g3.m10,g3.m21,g3.m31,NB.shop3,g3.mword,NB.life3m,g3.mstep,NB.expr3]},
-  {t:'除法溪谷',d:'除法與餘數、驗算、應用',icon:'💧',boss:'分分河狸',gens:[g3.d1,g3.drem,NB.op3,g3.d3,NB.sop3,g3.dcheck,g3.dword,NB.life3,NB.expr3,g3.dceil]},
+  {t:'乘法小徑',d:'二、三位數乘以一位數',icon:'🌿',boss:'倍增藤蔓',gens:[g3.m10,g3.m21,g3.m31,NB.shop3,g3.mword,NB.life3m,g3.mstep,NB.two3,NB.expr3]},
+  {t:'除法溪谷',d:'除法與餘數、驗算、應用',icon:'💧',boss:'分分河狸',gens:[g3.d1,g3.drem,NB.op3,g3.d3,NB.sop3,g3.dcheck,g3.dword,NB.life3,NB.two3,NB.expr3,g3.dceil]},
   {t:'分數花園',d:'認識分數、同分母比較與加減',icon:'🌼',boss:'花瓣精靈',gens:[g3.fpic,g3.fone,g3.fcmp,g3.fof,g3.fadd,g3.fsub]},
   {t:'小數螢火蟲',d:'一位小數、小數與分數、加減',icon:'✨',boss:'螢光蟲王',gens:[g3.dcount,g3.dfrac,g3.dcmp,g3.dlen,g3.dadd,g3.dsub]},
   {t:'森林量量看',d:'毫米、公斤公克、公升毫公升、時分秒',icon:'⚖️',boss:'秤砣熊',gens:[g3.mm,g3.kg,g3.L,g3.sec,g3.tadd,g3.kg]},

@@ -224,6 +224,25 @@ word(){const a=pick(T.filter(x=>x>1)),b=R(2,9);const c=pick([
   [`一盒雞蛋有 ${a} 顆。`,`${b} 盒有幾顆？`,'顆'],[`一張桌子坐 ${a} 人。`,`${b} 張桌子可以坐幾人？`,'人'],
   [`一包餅乾有 ${a} 片，<br>買了 ${b} 包。`,'一共有幾片？','片'],[`${nm()}每天看 ${a} 頁故事書。`,`${b} 天看了幾頁？`,'頁'],[`一串葡萄有 ${a} 顆。`,`${b} 串有幾顆？`,'顆']]);
   return {q:story(c[0],c[1]),a:N(a*b,c[2]),e:`一份是 ${a}，有 ${b} 份：<br>${a} × ${b} = <b>${a*b}</b> ${c[2]}`}},
+arr(){const a=pick(T.filter(x=>x>1)),b=R(2,6),em=pick(['🍎','⭐','🍓','🚗','🎈','🐟','🧁','🌼']);
+  let svg='';for(let i=0;i<b;i++)for(let j=0;j<a;j++)svg+=`<text x="${j*30+15}" y="${i*30+24}" text-anchor="middle" font-size="22">${em}</text>`;
+  const fig=`<svg class="fig wide" viewBox="0 0 ${a*30} ${b*30+4}" role="img" aria-hidden="true">${svg}</svg>`;
+  if(Math.random()<.5)return {q:lead('看圖算算看')+`<div class="ask">一排有 ${a} 個，有 ${b} 排。<br>一共有幾個？</div>`,fig,a:N(a*b,'個'),e:`${b} 排，每排 ${a} 個，就是 ${b} 個 ${a}：<br>${a} × ${b} = <b>${a*b}</b> 個`};
+  return {q:lead('看圖選算式')+`<div class="ask">一排有 ${a} 個，有 ${b} 排。<br>哪一個算式可以算出一共有幾個？</div>`,fig,a:MC(`${a} × ${b}`,[`${a} + ${b}`,`${a} × ${b+1}`,`${a+1} × ${b}`]),e:`每排 ${a} 個，有 ${b} 排，就是 ${b} 個 ${a}：<b>${a} × ${b}</b> = ${a*b}`}},
+skip(){const a=pick(T.filter(x=>x>1)),s0=R(1,5),seq=[0,1,2,3,4].map(i=>a*(s0+i)),k=R(1,4);
+  return {q:lead(`跳著數：${a} 的乘法`)+`<div class="big2">${seq.map((x,i)=>i===k?'□':x).join('、')}</div><div class="ask">□ 裡是多少？</div>`,a:N(seq[k]),e:`${a} 的乘法每次多 ${a}：<br>${a} × ${s0+k} = <b>${seq[k]}</b>`}},
+comm(){const A=T.filter(x=>x>1);
+  if(Math.random()<.55){ // a × b = c × □（乘積一樣，換成另一組九九）
+    for(let k=0;k<40;k++){const a=pick(A),b=R(2,9),p=a*b;const cs=[2,3,4,5,6,7,8,9].filter(c=>c!==a&&c!==b&&p%c===0&&p/c>=2&&p/c<=9&&p/c!==a&&p/c!==b);
+      if(cs.length){const c=pick(cs);return {q:fill(`${a} × ${b} = ${c} × □`),a:N(p/c),e:`先算左邊：${a} × ${b} = ${p}<br>再想 ${c} 的乘法：${c} × ${p/c} = ${p}，□ 是 <b>${p/c}</b>`}}}}
+  const a=pick(A),b=R(2,7);
+  if(Math.random()<.5)return {q:fill(`${a} × ${b} + ${a} = ${a} × □`),a:N(b+1),e:`${b} 個 ${a}，再多 1 個 ${a}，就是 ${b+1} 個 ${a}：<br>□ 是 <b>${b+1}</b>（${a} × ${b+1} = ${a*(b+1)}）`};
+  const c=b+2;return {q:fill(`${a} × ${c} − ${a} = ${a} × □`),a:N(c-1),e:`${c} 個 ${a}，拿走 1 個 ${a}，剩 ${c-1} 個 ${a}：<br>□ 是 <b>${c-1}</b>（${a} × ${c-1} = ${a*(c-1)}）`}},
+table(){const r=pick(T.filter(x=>x>0)),c=R(1,9);let t='';const W=10*28;
+  for(let i=0;i<10;i++)for(let j=0;j<10;j++){const x=j*28,y=i*28;const hd=i===0||j===0;const val=i===0&&j===0?'×':i===0?j:j===0?i:(i===r&&j===c?'?':i*j);
+    const cls=i===r&&j===c?'f-tq':hd?'f-th':i===r?'f-tr':'f-td';t+=`<rect x="${x}" y="${y}" width="28" height="28" class="${cls}"/><text x="${x+14}" y="${y+19}" text-anchor="middle" class="f-tt${i===r&&j===c?' q':''}">${val}</text>`}
+  const fig=`<svg class="fig wide" viewBox="-1 -1 ${W+2} ${W+2}" role="img" aria-hidden="true">${t}</svg>`;
+  return {q:lead('看九九乘法表')+`<div class="ask">表中「?」是多少？</div>`,fig,a:N(r*c),e:`「?」在 ${r} 那一排、${c} 那一行：<br>${r} × ${c} = <b>${r*c}</b>`}},
 cmp(){const a=pick(T),b=R(1,9),c=pick(T),d=R(1,9);return {q:CQ(`${a} × ${b} ○ ${c} × ${d}`),a:CMP(a*b,c*d),e:`先算出來：${a} × ${b} = ${a*b}，${c} × ${d} = ${c*d}。<br>所以填 ${a*b>c*d?'＞':a*b<c*d?'＜':'＝'}`}},
 }}
 const m258=mulGens([2,5,4,8]), m3697=mulGens([3,6,9,7,1,0]), mAll=mulGens([2,3,4,5,6,7,8,9]);
@@ -490,15 +509,25 @@ function priceFig(items){ // [[emoji,name,price],...]
     s+=`<g transform="translate(${x},4)"><rect width="78" height="96" rx="12" class="f-card"/><text x="39" y="40" text-anchor="middle" font-size="30">${em}</text><text x="39" y="64" text-anchor="middle" class="f-lbl s">${nm0}</text><rect x="9" y="70" width="60" height="22" rx="11" class="f-tag"/><text x="39" y="86" text-anchor="middle" class="f-mtxt s">${pr} 元</text></g>`});
   return `<svg class="fig wide" viewBox="0 0 ${4+items.length*84} 104" role="img" aria-hidden="true">${s}</svg>`;
 }
+/* 付錢：比總價大的 100／500／1000 元，超過 1000 就付整千 */
+const payFor=x=>x<100?100:x<500?500:x<1000?1000:Math.ceil((x+1)/1000)*1000;
 function shopGen(lo,hi,mult){return function shop(){
   const its=shuffle(SHOP).slice(0,4).map(([e,n])=>[e,n,R(lo,hi)]);
-  const [A,B]=shuffle(its);const t=R(0,mult?4:2);const fig=priceFig(its);const who=nm();
-  if(t===0)return {q:lead('看價目表')+`<div class="ask">買 1 個${A[1]}和 1 個${B[1]}，<br>一共要多少元？</div>`,fig,a:N(A[2]+B[2],'元'),e:`${A[1]} ${A[2]} 元，${B[1]} ${B[2]} 元。<br>${A[2]} + ${B[2]} = <b>${A[2]+B[2]}</b> 元`};
-  if(t===1){const pay=A[2]<100?100:Math.ceil((A[2]+1)/100)*100;return {q:lead('看價目表')+`<div class="ask">${who}拿 ${pay} 元買 1 個${A[1]}，<br>要找回多少元？</div>`,fig,a:N(pay-A[2],'元'),e:`${pay} − ${A[2]} = <b>${pay-A[2]}</b> 元`}}
-  if(t===2){if(A[2]===B[2])return shop();const [H,L]=A[2]>B[2]?[A,B]:[B,A];return {q:lead('看價目表')+`<div class="ask">${H[1]}比${L[1]}貴多少元？</div>`,fig,a:N(H[2]-L[2],'元'),e:`比貴多少，用大的減小的：<br>${H[2]} − ${L[2]} = <b>${H[2]-L[2]}</b> 元`}}
-  const k=R(2,mult===2?9:5);
-  if(t===3)return {q:lead('看價目表')+`<div class="ask">買 ${k} 個${A[1]}，要多少元？</div>`,fig,a:N(A[2]*k,'元'),e:`${A[2]} × ${k} = <b>${A[2]*k}</b> 元`};
-  return {q:lead('看價目表')+`<div class="ask">買 ${k} 個${A[1]}和 1 個${B[1]}，<br>一共要多少元？</div>`,fig,a:N(A[2]*k+B[2],'元'),e:`先算 ${k} 個${A[1]}：${A[2]} × ${k} = ${A[2]*k}<br>再加${B[1]}：${A[2]*k} + ${B[2]} = <b>${A[2]*k+B[2]}</b> 元`};
+  const [A,B,C]=shuffle(its);const fig=priceFig(its);const who=nm();const L=lead('看價目表');
+  const ts=mult===2?[3,3,4,6]:mult?[2,3,4,5,6]:[0,2,5,5,6];const t=pick(ts);
+  if(t===0)return {q:L+`<div class="ask">買 1 個${A[1]}和 1 個${B[1]}，<br>一共要多少元？</div>`,fig,a:N(A[2]+B[2],'元'),e:`${A[1]} ${A[2]} 元，${B[1]} ${B[2]} 元。<br>${A[2]} + ${B[2]} = <b>${A[2]+B[2]}</b> 元`};
+  if(t===2){ // 貴多少：差距至少 15，個位要借位
+    let H,Lo,k=0;do{const x=shuffle(its);[H,Lo]=x[0][2]>x[1][2]?[x[0],x[1]]:[x[1],x[0]]}while(++k<60&&!(H[2]-Lo[2]>=15&&H[2]%10<Lo[2]%10));
+    if(!(H[2]-Lo[2]>=15&&H[2]%10<Lo[2]%10))return shop();
+    return {q:L+`<div class="ask">${H[1]}比${Lo[1]}貴多少元？</div>`,fig,a:N(H[2]-Lo[2],'元'),e:`比貴多少，用貴的減便宜的：<br>${H[2]} − ${Lo[2]} = <b>${H[2]-Lo[2]}</b> 元`}}
+  const k=R(mult?3:2,mult===2?9:6);
+  if(t===3)return {q:L+`<div class="ask">買 ${k} 個${A[1]}，要多少元？</div>`,fig,a:N(A[2]*k,'元'),e:`${A[2]} × ${k} = <b>${A[2]*k}</b> 元`};
+  if(t===4)return {q:L+`<div class="ask">買 ${k} 個${A[1]}和 1 個${B[1]}，<br>一共要多少元？</div>`,fig,a:N(A[2]*k+B[2],'元'),e:`先算 ${k} 個${A[1]}：${A[2]} × ${k} = ${A[2]*k}<br>再加${B[1]}：${A[2]*k} + ${B[2]} = <b>${A[2]*k+B[2]}</b> 元`};
+  if(t===5){ // 兩樣一起買，付錢找回
+    const sum=A[2]+B[2],pay=payFor(sum);return {q:L+`<div class="ask">${who}買 1 個${A[1]}和 1 個${B[1]}，<br>付了 ${pay} 元，要找回多少元？</div>`,fig,a:N(pay-sum,'元'),e:`先算一共要付：${A[2]} + ${B[2]} = ${sum} 元<br>再算找回：${pay} − ${sum} = <b>${pay-sum}</b> 元`}}
+  // t===6：買好幾個再付錢
+  if(mult){const m=R(2,mult===2?9:4),sum=A[2]*m,pay=payFor(sum+1);return {q:L+`<div class="ask">${who}買 ${m} 個${A[1]}，<br>付了 ${pay} 元，要找回多少元？</div>`,fig,a:N(pay-sum,'元'),e:`先算要付：${A[2]} × ${m} = ${sum} 元<br>再算找回：${pay} − ${sum} = <b>${pay-sum}</b> 元`}}
+  const sum=A[2]+B[2]+C[2];return {q:L+`<div class="ask">${A[1]}、${B[1]}、${C[1]}各買 1 個，<br>一共要多少元？</div>`,fig,a:N(sum,'元'),e:`${A[2]} + ${B[2]} + ${C[2]} = <b>${sum}</b> 元`};
 }}
 function digitsGen(n){return function digits(){
   let ds;do{ds=shuffle([0,1,2,3,4,5,6,7,8,9]).slice(0,n)}while(ds.every(d=>d===0));
@@ -559,11 +588,13 @@ op2:opGen(['+','−','×'],0),op3:opGen(['+','−','×','÷'],1),expr2:exprGen(2
    sopGen   → 判斷要用哪一個運算符號（a ○ b）
    L = 年級難度：2 二年級、3 三年級、4 四年級
    ====================================================== */
-const NUMS={ // 依年級給數字
-  add:L=>L===2?[R(15,60),R(12,39)]:L===3?[R(120,800),R(105,900)]:[R(1200,8000),R(1050,9000)],
-  sub:L=>{const [a,b]=L===2?[R(40,99),R(11,35)]:L===3?[R(300,999),R(105,280)]:[R(3000,9999),R(1050,2800)];return [a,b]},
-  mul:L=>L===2?[R(2,9),R(2,9)]:L===3?[R(12,85),R(3,9)]:[R(105,480),R(12,35)],
-  div:L=>{const b=L===4?R(12,35):R(2,9),q=L===2?R(2,9):L===3?R(4,25):R(5,28);return [b*q,b]},
+const borrowPair=(lo,hi,blo)=>{let a,b,k=0;do{a=R(lo,hi);b=R(blo,a-Math.floor(lo/4))}while(++k<80&&!((a%10)<(b%10)||(Math.floor(a/10)%10)<(Math.floor(b/10)%10)));return [a,b]};
+const carryPair=(lo,hi,blo,bhi,cap)=>{let a,b,k=0;do{a=R(lo,hi);b=R(blo,bhi)}while(++k<80&&!(((a%10)+(b%10)>=10||(Math.floor(a/10)%10)+(Math.floor(b/10)%10)>=10)&&a+b<=cap));return [a,b]};
+const NUMS={ // 依年級給數字（二年級三位數、要進位／借位）
+  add:L=>L===2?carryPair(125,560,108,399,999):L===3?carryPair(1250,5800,860,3900,9999):[R(1200,8000),R(1050,9000)],
+  sub:L=>L===2?borrowPair(300,960,108):L===3?borrowPair(2000,9500,560):[R(3000,9999),R(1050,2800)],
+  mul:L=>L===2?[R(3,9),R(3,9)]:L===3?[R(25,350),R(3,9)]:[R(105,480),R(12,35)],
+  div:L=>{const b=L===4?R(12,35):R(3,9),q=L===2?R(3,9):L===3?R(12,85):R(5,28);return [b*q,b]},
 };
 const LIFE=[
  {op:'+',f:(L,p)=>{const [a,b]=NUMS.add(L);return {st:`停車場有 ${a} 輛車，<br>又開進來 ${b} 輛。`,ask:'現在停車場有幾輛車？',a,b,u:'輛'}}},
@@ -604,6 +635,17 @@ Object.assign(NB,{
   sop2a:sopGen(['+','−'],2),sop2:sopGen(['+','−','×'],2),sop3:sopGen(['+','−','×','÷'],3),sop4:sopGen(['+','−','×','÷'],4),
 });
 
+/* 兩步驟應用題（先算一步，再算第二步） */
+function twoGen(L,mul){return function two(){
+  const p=nm(),q2=nm();const ts=mul?[0,1,2,3,4,5]:[0,1];const t=pick(ts);
+  if(t===0){const x=L===2?R(500,980):R(4000,9800),a=Math.floor(x*R(20,40)/100),b=Math.floor(x*R(15,35)/100);return {q:story(`${p}有 ${x} 元，<br>買故事書花了 ${a} 元，<br>又買文具花了 ${b} 元。`,'還剩多少元？'),a:N(x-a-b,'元'),e:`先減書：${x} − ${a} = ${x-a}<br>再減文具：${x-a} − ${b} = <b>${x-a-b}</b> 元`}}
+  if(t===1){const x=L===2?R(180,480):R(1800,4800),a=L===2?R(25,90):R(250,900);return {q:story(`哥哥有 ${x} 張卡片，<br>弟弟比哥哥少 ${a} 張。`,'兩個人一共有幾張？'),a:N(x+x-a,'張'),e:`先算弟弟：${x} − ${a} = ${x-a} 張<br>再合起來：${x} + ${x-a} = <b>${x+x-a}</b> 張`}}
+  if(t===2){const a=L===2?R(4,9):R(12,48),b=R(3,9),c=R(5,a*b-5);return {q:story(`一盒有 ${a} 顆巧克力，<br>買了 ${b} 盒，<br>分給同學 ${c} 顆。`,'還剩幾顆？'),a:N(a*b-c,'顆'),e:`先算一共：${a} × ${b} = ${a*b} 顆<br>再減分掉的：${a*b} − ${c} = <b>${a*b-c}</b> 顆`}}
+  if(t===3){const a=L===2?R(6,12):R(35,180),b=R(3,9),pay=payFor(a*b);return {q:story(`一枝自動筆 ${a} 元，<br>${p}買了 ${b} 枝，付了 ${pay} 元。`,'要找回多少元？'),a:N(pay-a*b,'元'),e:`先算要付：${a} × ${b} = ${a*b} 元<br>再算找回：${pay} − ${a*b} = <b>${pay-a*b}</b> 元`}}
+  if(t===4){const a=R(3,9),b=R(3,9),c=L===2?R(3,9):R(12,40),d=R(2,6);return {q:story(`操場上有 ${b} 排同學，每排 ${a} 人，<br>旁邊還有 ${d} 組，每組 ${c} 人。`,'一共有幾人？'),a:N(a*b+c*d,'人'),e:`排好的：${a} × ${b} = ${a*b}<br>分組的：${c} × ${d} = ${c*d}<br>合起來：${a*b} + ${c*d} = <b>${a*b+c*d}</b> 人`}}
+  const a=L===2?R(4,9):R(15,60),b=R(3,9),x=a*b+R(L===2?20:200,L===2?300:2000);return {q:story(`一本書有 ${x} 頁，<br>${q2}每天看 ${a} 頁，看了 ${b} 天。`,'還剩幾頁沒看？'),a:N(x-a*b,'頁'),e:`先算看了幾頁：${a} × ${b} = ${a*b}<br>再算剩下：${x} − ${a*b} = <b>${x-a*b}</b> 頁`};
+}}
+Object.assign(NB,{two2a:twoGen(2,false),two2:twoGen(2,true),two3:twoGen(3,true)});
 /* 判斷對錯：把填數字的題目改成「某某說答案是…，說得對嗎？」 */
 function toTF(q){
   if(q.a.t!=='num')return q;const m=toMC(q);if(m===q)return q;
