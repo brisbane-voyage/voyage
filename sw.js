@@ -1,4 +1,4 @@
-const CACHE="voyage-v15";
+const CACHE="voyage-v16";
 const FILES=["./","./index.html","./css/app.css","./js/phonics.js","./js/grammar-data.js","./js/grammar2.js","./js/vocab.js","./js/speaking.js","./js/data/gd-w2.js","./js/data/gd-w3.js","./js/data/gd-w4.js","./js/data/vx-1.js","./js/data/vx-2.js","./js/data/vx-chef.js","./js/data/reading.js","./js/data/writing.js","./js/study.js","./js/sfx.js","./js/app.js","./js/mon3d.js","./js/vendor/three.module.min.js","./manifest.json","./icon-180.png","./icon.svg","./assets/snd/ae.mp3","./assets/snd/eh.mp3","./assets/snd/ih.mp3","./assets/snd/ah.mp3","./assets/snd/uh.mp3","./assets/snd/uu.mp3","./assets/snd/schwa.mp3"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
