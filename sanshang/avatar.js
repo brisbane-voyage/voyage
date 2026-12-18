@@ -34,6 +34,33 @@ function grad(c){const h=hx(c),id="cl"+h;
   cdefs.appendChild(g);CLAY[id]=1}
  return `url(#${id})`}
 const clay=s=>s.replace(/fill="(#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6})"/g,(m,c)=>`fill="${grad(c)}"`);
+// 皮克斯風格的頭（原創）：大眼睛（有顏色的瞳孔＋兩個亮點）、溫暖的皮膚光影、柔軟有亮澤的頭髮。座標：頭中心 (50,41)
+const PXDEF=`<radialGradient id="pxSkin" cx=".42" cy=".36" r=".72"><stop offset="0" stop-color="#FFEBDA"/><stop offset=".55" stop-color="#FFD7B8"/><stop offset=".85" stop-color="#F7BB98"/><stop offset="1" stop-color="#EFA582"/></radialGradient>
+<radialGradient id="pxIris" cx=".5" cy=".55" r=".55"><stop offset="0" stop-color="#3A2010"/><stop offset=".42" stop-color="#8A5226"/><stop offset=".78" stop-color="#B9773A"/><stop offset="1" stop-color="#5A3216"/></radialGradient>
+<linearGradient id="pxSclera" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9DDEA"/><stop offset=".38" stop-color="#FFFFFF"/></linearGradient>
+<radialGradient id="pxBlush"><stop offset="0" stop-color="#FF8FA3" stop-opacity=".75"/><stop offset="1" stop-color="#FF8FA3" stop-opacity="0"/></radialGradient>
+<radialGradient id="pxShine" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<clipPath id="pxEyeL"><ellipse cx="40.5" cy="45.5" rx="6" ry="7"/></clipPath><clipPath id="pxEyeR"><ellipse cx="59.5" cy="45.5" rx="6" ry="7"/></clipPath>`;
+let pxOK=false;
+function pxDefs(){if(pxOK||typeof document=="undefined")return;grad("#ffffff");if(!cdefs)return;cdefs.insertAdjacentHTML("beforeend",PXDEF);pxOK=true}
+const eye=(cx,id,girl)=>`<ellipse cx="${cx}" cy="45.5" rx="6" ry="7" fill="url(#pxSclera)"/><g clip-path="url(#${id})"><circle cx="${cx+(cx<50?.6:-.6)}" cy="46.6" r="5.1" fill="url(#pxIris)"/><circle cx="${cx+(cx<50?.6:-.6)}" cy="46.6" r="2.6" fill="#170c08"/><path d="M${cx-6} 40 Q${cx} 37 ${cx+6} 40 L${cx+6} 42.5 Q${cx} 39.5 ${cx-6} 42.5Z" fill="#000" opacity=".12"/></g><circle cx="${cx+2.2}" cy="43.8" r="1.9" fill="#fff"/><circle cx="${cx-1.6}" cy="49" r=".9" fill="#fff" opacity=".85"/><path d="M${cx-6.2} 44 Q${cx-.3} 36.4 ${cx+6.2} 43.4" stroke="#3a2016" stroke-width="${girl?1.5:1.1}" fill="none" stroke-linecap="round"/>`+(girl?(cx<50?`<path d="M${cx-5.8} 42 Q${cx-7.6} 41.2 ${cx-8.2} 39.4 M${cx-4.6} 40.2 Q${cx-5.8} 38.8 ${cx-5.8} 37.4" stroke="#3a2016" stroke-width=".9" fill="none" stroke-linecap="round"/>`:`<path d="M${cx+5.8} 41.6 Q${cx+7.6} 40.8 ${cx+8.2} 39 M${cx+4.6} 39.8 Q${cx+5.8} 38.4 ${cx+5.8} 37" stroke="#3a2016" stroke-width=".9" fill="none" stroke-linecap="round"/>`):"");
+function pxHead(girl,H,o){o=o||{};pxDefs();
+ const hair=o.hair!==false,shade=`<ellipse cx="50" cy="64.5" rx="11.5" ry="2.8" fill="#000" opacity=".16"/>`;
+ const ears=[24.6,75.4].map(x=>`<ellipse cx="${x}" cy="45.5" rx="4.3" ry="5" fill="url(#pxSkin)"/><path d="M${x+(x<50?1.4:-1.4)} 43.5 Q${x} 45.5 ${x+(x<50?1.2:-1.2)} 48" stroke="#E79878" stroke-width="1.1" fill="none" stroke-linecap="round"/>`).join("");
+ const head=shade+ears+`<path d="M50 16.5 C66 16.5 76 27 76 41.5 C76 56 64.5 65.5 50 65.5 C35.5 65.5 24 56 24 41.5 C24 27 34 16.5 50 16.5Z" fill="url(#pxSkin)"/><ellipse cx="38" cy="30" rx="9" ry="6" fill="url(#pxShine)"/>`;
+ const brow=hair?`<path d="M35.4 33.4 Q40.4 30.2 45 32.2" stroke="${H}" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".9"/><path d="M55 32.2 Q59.6 30.2 64.6 33.4" stroke="${H}" stroke-width="1.5" opacity=".9" fill="none" stroke-linecap="round"/>`:"";
+ const face=`<ellipse cx="32.5" cy="53" rx="5.4" ry="3.6" fill="url(#pxBlush)"/><ellipse cx="67.5" cy="53" rx="5.4" ry="3.6" fill="url(#pxBlush)"/>`+eye(40.5,"pxEyeL",girl)+eye(59.5,"pxEyeR",girl)+brow+
+  `<ellipse cx="50" cy="51.8" rx="2" ry="1.4" fill="#F0A283"/><circle cx="49.3" cy="51.3" r=".55" fill="#fff" opacity=".8"/>`+
+  `<path d="M45.6 55.2 Q50 56.2 54.4 55.2 Q53.9 60 50 60.2 Q46.1 60 45.6 55.2Z" fill="#8A2434"/><path d="M47 58.6 Q50 56.8 53 58.6 Q51.8 60.1 50 60.2 Q48.2 60.1 47 58.6Z" fill="#FF7F92"/><path d="M46.3 55.5 Q50 56.4 53.7 55.5 L53.5 56.6 Q50 57.3 46.5 56.6Z" fill="#fff"/>`;
+ let fr="";
+ if(hair){
+  const p=girl?(o.long?"M24 47 Q19 15 50 13.5 Q81 15 76 47 Q75 34 69 27 Q62 31 53 25.5 Q47 33 37 31 Q29 35 24 47Z":"M24 46 Q20 15.5 50 14 Q80 15.5 76 46 Q74 33 68 27.5 Q60 31 52 25.5 Q46 33 36.5 30.5 Q29 34 24 46Z")
+    :"M24 44 Q21 17 47 14.5 Q67 12.5 75.5 28 Q78 36 76 44 Q73 33 66.5 30 Q60 34.5 52.5 29 Q46 35 38 30.5 Q30 34 24 44Z";
+  fr=`<path d="${p}" fill="#000" opacity=".13" transform="translate(0 1.8)"/><path d="${p}" fill="${H}"/><path d="M31 25 Q41 16.5 55 17.5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".38"/><path d="M61 20 Q67 22.5 70.5 27.5" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".3"/><path d="M44 18 Q40 23 38 30 M56 17 Q56 22 53 27 M66 22 Q66 26 67.5 29" stroke="#000" stroke-width=".8" fill="none" opacity=".14" stroke-linecap="round"/>`}
+ const back=girl&&hair?(o.long?`<path d="M24 42 Q17 74 26 92 Q31 96 37 90 Q40 80 40 70 L60 70 Q60 80 63 90 Q69 96 74 92 Q83 74 76 42Z" fill="${H}"/><path d="M27 60 Q25 76 30 88 M73 60 Q75 76 70 88" stroke="#fff" stroke-width="1.6" fill="none" opacity=".22" stroke-linecap="round"/>`
+   :`<path d="M24 42 Q20 66 31 72 L69 72 Q80 66 76 42Z" fill="${H}"/>`):"";
+ return {back,head,face,fringe:fr};
+}
 // 噴火龍（原創）：12 套衣服收集完後解鎖（Lv.0 龍蛋），之後每過一關升一級，最高 Lv.12
 const DN=["龍蛋","破殼寶寶","小火龍","尾巴火焰","長出小角","長高了","長出翅膀","噴出火焰","翡翠龍","冰晶龍","黃金龍","紫晶龍","黑焰龍王"],DMAX=12;
 const flame=(x,y,r,c1,c2,o)=>`<path d="M${x} ${y+r} C${x-r*1.1} ${y+r*.8} ${x-r*.9} ${y-r*.3} ${x-r*.35} ${y-r*.7} C${x-r*.4} ${y-r*1.2} ${x-r*.1} ${y-r*1.6} ${x+r*.1} ${y-r*2} C${x+r*.3} ${y-r*1.3} ${x+r*.9} ${y-r*1} ${x+r*.8} ${y-r*.2} C${x+r*1.1} ${y+r*.3} ${x+r*.7} ${y+r} ${x} ${y+r}Z" fill="${c2}" stroke="${o||"none"}" stroke-width="1"/><path d="M${x} ${y+r*.8} C${x-r*.6} ${y+r*.6} ${x-r*.5} ${y} ${x-r*.15} ${y-r*.4} C${x} ${y-r*.8} ${x+r*.1} ${y-r*1} ${x+r*.15} ${y-r*1.2} C${x+r*.5} ${y-r*.5} ${x+r*.55} ${y+r*.2} ${x} ${y+r*.8}Z" fill="${c1}"/>`;
@@ -118,13 +145,16 @@ const wicon=i=>`<svg viewBox="-24 -66 48 78" xmlns="http://www.w3.org/2000/svg" 
 function avatar(g,o,lv,w,wl){
  if(o=="dragon")return dragon(lv==null?(st().d||0):lv);
  const girl=g=="g",H=HAIR[girl?"g":"b"];
- let back="",lower="",body="",arm=arms("#4f8ef7"),under="",over="",top="",prop="",hair=true,pig=girl,bow="#ff6b9d";
+ let back="",lower="",body="",arm=arms("#4f8ef7"),under="",over="",top="",prop="",hair=true,pig=girl,bow="#ff6b9d",longH=false;
  switch(o){
  case "princess":
-  if(girl){lower=shoes("#ff6b9d");body=dress("#ff8fc0",22,`<path d="M29 101 Q34 97 39 101 Q44 97 50 101 Q56 97 61 101 Q66 97 71 101" stroke="#fff" stroke-width="2.2" fill="none"/><path d="M42 63 L50 74 L58 63" fill="#ffd1e6"/>`);arm=arms("#ffb3d6")}
+  if(girl){lower=shoes("#ff6b9d");
+   body=`<path d="M38 70 Q50 66 62 70 L75 101 Q50 110 25 101Z" fill="#ff8fc0"/><path d="M40 72 Q50 69 60 72 L69 99 Q50 105 31 99Z" fill="#ffd1e8" opacity=".75"/><path d="M26 101 Q30 97 34 102 Q38 98 42 103 Q46 99 50 104 Q54 99 58 103 Q62 98 66 102 Q70 97 74 101" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>`+star(38,90,1.8,"#fff")+star(60,94,1.6,"#fff")+star(50,84,1.4,"#fff")+`<path d="M39.5 61.5 Q50 57.5 60.5 61.5 L59.5 73.5 Q50 76.5 40.5 73.5Z" fill="#ff6fae"/><path d="M50 64.2 C48.4 62.4 45.8 63.6 46.6 65.8 L50 69.4 L53.4 65.8 C54.2 63.6 51.6 62.4 50 64.2Z" fill="#7fd3ff" stroke="#fff" stroke-width=".7"/>`;
+   arm=arms(SK)+`<ellipse cx="37.5" cy="64.5" rx="5" ry="4.4" fill="#ffc4e1"/><ellipse cx="62.5" cy="64.5" rx="5" ry="4.4" fill="#ffc4e1"/>`;pig=false;longH=true}
   else{back=`<path d="M36 63 L27 104 L73 104 L64 63Z" fill="#c62828"/>`;lower=legs("#fff","#6d4c41");body=torso("#2f7bf6",`<rect x="35" y="82" width="30" height="4" fill="#ffd21f"/><circle cx="50" cy="72" r="3" fill="#ffd21f"/>`);arm=arms("#2f7bf6")}
-  top=`<path d="M36 22 L39 9 L45 17 L50 6 L55 17 L61 9 L64 22Z" fill="#ffd21f" stroke="#e0a800" stroke-width="1"/><circle cx="50" cy="13" r="2" fill="#e8383b"/>`;
-  prop=`<path d="M71 86 L79 68" stroke="#b07cf7" stroke-width="2.5" stroke-linecap="round"/>`+star(80,65,6,"#ffd21f","#e0a800");break;
+  top=girl?`<path d="M37.5 24 L40 13.5 L45 19.5 L50 8.5 L55 19.5 L60 13.5 L62.5 24 Q50 21 37.5 24Z" fill="#ffd54a" stroke="#d99a00" stroke-width=".9" stroke-linejoin="round"/><circle cx="50" cy="15.5" r="2.3" fill="#ff4f8b"/><circle cx="42" cy="19.2" r="1.3" fill="#7fd3ff"/><circle cx="58" cy="19.2" r="1.3" fill="#7fd3ff"/><circle cx="40" cy="13.5" r="1" fill="#fff"/><circle cx="50" cy="8.5" r="1.1" fill="#fff"/><circle cx="60" cy="13.5" r="1" fill="#fff"/>`
+   :`<path d="M36 22 L39 9 L45 17 L50 6 L55 17 L61 9 L64 22Z" fill="#ffd21f" stroke="#e0a800" stroke-width="1"/><circle cx="50" cy="13" r="2" fill="#e8383b"/>`;
+  prop=`<path d="M71 86 L79 68" stroke="#c99cff" stroke-width="2.5" stroke-linecap="round"/>`+star(80,65,6.5,"#ffd21f","#e0a800")+`<circle cx="80" cy="65" r="1.6" fill="#fff"/><path d="M87 59 l1 2.4 2.4 1 -2.4 1 -1 2.4 -1 -2.4 -2.4 -1 2.4 -1Z M73 58 l.7 1.6 1.6.7 -1.6.7 -.7 1.6 -.7 -1.6 -1.6 -.7 1.6 -.7Z" fill="#fff6a8"/>`;break;
  case "hood":
   back=`<path d="M21 46 Q19 13 50 11 Q81 13 79 46 L87 104 L13 104Z" fill="#d62828"/>`;
   if(girl){lower=shoes("#5d4037");body=dress("#fff3e0",18,`<path d="M42 70 L58 70 L61 96 L39 96Z" fill="#fff"/>`)}else{lower=legs("#5d4037","#3e2723");body=torso("#fff3e0")}
@@ -137,7 +167,7 @@ function avatar(g,o,lv,w,wl){
   prop=`<rect x="70" y="60" width="3" height="25" fill="#eceff1" stroke="#90a4ae" stroke-width=".8"/><rect x="66" y="83" width="11" height="3" rx="1" fill="#8d6e63"/><path d="M16 73 L33 73 L33 87 Q25 97 16 87Z" fill="#2f7bf6" stroke="#ffd21f" stroke-width="2"/>`+star(24.5,82,4.5,"#ffd21f");break;
  case "ninja":
   lower=legs("#263238","#111");body=torso("#263238",`<rect x="35" y="80" width="30" height="4" fill="#e8383b"/>`);arm=arms("#37474f");
-  top=`<path d="M25 40 Q25 14 50 14 Q75 14 75 40Z" fill="#263238"/><rect x="25" y="32" width="50" height="5" fill="#e8383b"/><path d="M75 33 L88 28 L85 36Z" fill="#e8383b"/><path d="M27 48 Q50 44 73 48 Q72 66 50 66 Q28 66 27 48Z" fill="#263238"/>`;hair=false;pig=false;
+  top=`<path d="M25 40 Q25 14 50 14 Q75 14 75 40Z" fill="#263238"/><rect x="25" y="32" width="50" height="5" fill="#e8383b"/><path d="M75 33 L88 28 L85 36Z" fill="#e8383b"/><path d="M25 52 Q50 48 75 52 Q72 66 50 66.5 Q28 66 25 52Z" fill="#263238"/>`;hair=false;pig=false;
   prop=`<g transform="translate(76 84) rotate(20)"><path d="M0 -7 L2 -2 L7 0 L2 2 L0 7 L-2 2 L-7 0 L-2 -2Z" fill="#b0bec5" stroke="#607d8b" stroke-width=".8"/></g>`;break;
  case "wizard":
   lower=shoes("#4527a0");body=dress("#5e35b1",20,star(44,80,3,"#ffd21f")+star(57,92,2.5,"#ffd21f")+star(52,70,2,"#ffd21f"));arm=arms("#5e35b1");
@@ -146,7 +176,7 @@ function avatar(g,o,lv,w,wl){
  case "pirate":
   lower=legs("#1565c0","#4e342e");body=torso("#fff",`<path d="M36 70 L64 70 M35.5 77 L64.5 77 M35 84 L65 84" stroke="#e8383b" stroke-width="3"/><path d="M37 63 L44 63 L42 92 L35 92Z M63 63 L56 63 L58 92 L65 92Z" fill="#3e2723"/>`);arm=arms("#fff");
   top=`<path d="M18 30 Q50 4 82 30 Q50 22 18 30Z" fill="#212121"/><circle cx="50" cy="20" r="3" fill="#fff"/>`;pig=false;
-  over=`<circle cx="59" cy="44" r="4.8" fill="#111"/><path d="M26 37 L74 47" stroke="#111" stroke-width="1.5"/>`;
+  over=`<path d="M26 36 L74 41" stroke="#111" stroke-width="1.5"/><ellipse cx="59.5" cy="45" rx="7" ry="7.6" fill="#1b1b1b"/><ellipse cx="57.6" cy="42.6" rx="2.2" ry="1.4" fill="#fff" opacity=".25"/>`;
   prop=`<path d="M71 86 Q84 74 80 60" stroke="#cfd8dc" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="67" y="84" width="9" height="3" fill="#ffd21f"/>`;break;
  case "astro":
   back=`<rect x="31" y="62" width="38" height="27" rx="6" fill="#b0bec5"/>`;lower=legs("#eceff1","#90a4ae");body=torso("#eceff1",`<rect x="43" y="70" width="14" height="9" rx="2" fill="#2f7bf6"/><circle cx="47" cy="74.5" r="1.5" fill="#e8383b"/><circle cx="53" cy="74.5" r="1.5" fill="#ffd21f"/>`);arm=arms("#eceff1");
@@ -167,17 +197,14 @@ function avatar(g,o,lv,w,wl){
  case "mermaid":
   lower=`<path d="M37 84 Q34 100 46 106 L38 116 L50 111 L62 116 L54 106 Q66 100 63 84Z" fill="#26a69a"/><path d="M42 92 Q46 95 50 92 Q54 95 58 92 M44 99 Q47 102 50 99 Q53 102 56 99" stroke="#80cbc4" stroke-width="1.5" fill="none"/>`;
   body=torso("#80deea",girl?`<circle cx="44" cy="70" r="4.5" fill="#f48fb1"/><circle cx="56" cy="70" r="4.5" fill="#f48fb1"/>`:`<path d="M37 63 L50 80 L63 63" stroke="#26a69a" stroke-width="3" fill="none"/>`);arm=arms(SK);
-  top=star(67,22,6,"#ff8a65","#e64a19");bow="#26a69a";
+  top=star(67,22,6,"#ff8a65","#e64a19");bow="#26a69a";if(girl){pig=false;longH=true}
   prop=`<circle cx="80" cy="70" r="2.5" fill="none" stroke="#81d4fa" stroke-width="1.2"/><circle cx="84" cy="62" r="1.8" fill="none" stroke="#81d4fa" stroke-width="1.2"/><circle cx="79" cy="56" r="1.3" fill="none" stroke="#81d4fa" stroke-width="1.2"/>`;break;
  default:
   if(girl){lower=legs(SK,"#ff6b5e");body=torso("#ff8fc0",`<path d="M35 82 L65 82 L69 97 L31 97Z" fill="#8e5bd8"/>`);arm=arms("#ff8fc0")}
   else{lower=legs("#3b4a6b","#e8383b");body=torso("#4f8ef7",star(50,74,5,"#fff"));arm=arms("#4f8ef7")}
  }
- const hairBack=girl&&hair?`<path d="M24 42 Q21 68 33 70 L67 70 Q79 68 76 42Z" fill="${H}"/>`:"";
- const head=`<circle cx="50" cy="40" r="25" fill="${SK}"/><circle cx="25.5" cy="43" r="4" fill="${SK}"/><circle cx="74.5" cy="43" r="4" fill="${SK}"/>`;
- const face=`<ellipse cx="41" cy="44" rx="3" ry="3.6" fill="#2b2a33"/><ellipse cx="59" cy="44" rx="3" ry="3.6" fill="#2b2a33"/><circle cx="42.1" cy="42.7" r="1.1" fill="#fff"/><circle cx="60.1" cy="42.7" r="1.1" fill="#fff"/><ellipse cx="34.5" cy="51" rx="4" ry="2.4" fill="#ff9aa2" opacity=".65"/><ellipse cx="65.5" cy="51" rx="4" ry="2.4" fill="#ff9aa2" opacity=".65"/><path d="M45 52 Q50 57 55 52" stroke="#c2185b" stroke-width="2" fill="none" stroke-linecap="round"/>`+(girl?`<path d="M37 40 L35 38 M63 40 L65 38" stroke="#2b2a33" stroke-width="1.2" stroke-linecap="round"/>`:"");
- const fringe=!hair?"":girl?`<path d="M25 42 Q23 14 50 14 Q77 14 75 42 Q72 27 62 25 Q56 31 50 26 Q44 31 38 25 Q28 27 25 42Z" fill="${H}"/>`:`<path d="M25 41 Q24 15 50 15 Q76 15 75 41 Q70 29 60 28 Q56 33 48 30 Q40 33 35 29 Q29 32 25 41Z" fill="${H}"/>`;
- const pigs=pig&&hair?`<circle cx="23" cy="46" r="8" fill="${H}"/><circle cx="77" cy="46" r="8" fill="${H}"/><path d="M26 35 L21 31 L21 39Z M26 35 L31 31 L31 39Z M74 35 L69 31 L69 39Z M74 35 L79 31 L79 39Z" fill="${bow}"/>`:"";
+ const P=pxHead(girl,H,{hair,long:longH}),hairBack=P.back,head=P.head,face=P.face,fringe=P.fringe;
+ const pigs=pig&&hair?`<circle cx="22.5" cy="47" r="8.4" fill="${H}"/><circle cx="77.5" cy="47" r="8.4" fill="${H}"/><path d="M18.5 43 Q21 40.5 24.5 41.5 M75.5 41.5 Q79 40.5 81.5 43" stroke="#fff" stroke-width="1.3" fill="none" opacity=".35" stroke-linecap="round"/><path d="M27 35 Q22 29.5 20.5 34 Q20 38.5 27 36.5Z M27 35 Q32 29.5 33.5 34 Q34 38.5 27 36.5Z M73 35 Q68 29.5 66.5 34 Q66 38.5 73 36.5Z M73 35 Q78 29.5 79.5 34 Q80 38.5 73 36.5Z" fill="${bow}"/><circle cx="27" cy="35.6" r="1.6" fill="${bow}"/><circle cx="73" cy="35.6" r="1.6" fill="${bow}"/>`:"";
  if(w!=null&&w>=0)prop=wpn(w,wl);
  const sh=wl?"":`<ellipse cx="50" cy="107" rx="22" ry="3.6" fill="#000" opacity=".13"/>`;   // 腳下的影子（騎龍時不畫）
  return `<svg viewBox="0 -10 100 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${sh}${clay(back+hairBack+lower+body+arm+pigs+head+under+face+fringe+over+top+prop)}</svg>`;

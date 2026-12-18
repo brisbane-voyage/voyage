@@ -58,9 +58,11 @@ function monster(color,seed,cls){
   else if(horn===3)h=`<path d="M60 18 L54 0 L66 0Z" fill="#FFD166"/><circle cx="60" cy="0" r="4" fill="#FF6B86"/>`;
   else if(horn===4)h=`<path d="M40 26 Q30 2 22 10 M80 26 Q90 2 98 10" stroke="${color}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
   let e='';const ex=eyes===1?[60]:eyes===2?[45,75]:[40,60,80];
-  ex.forEach((x,i)=>{const y=eyes===3&&i===1?46:52;e+=`<circle cx="${x}" cy="${y}" r="${eyes===1?14:9}" fill="#fff"/><circle cx="${x+2}" cy="${y+2}" r="${eyes===1?6:4}" fill="#1B1B2F"/>`});
+  const IR=['#3FA9F5','#8BD650','#FFB020','#B57BFF','#FF7AA8'][seed%5];
+  ex.forEach((x,i)=>{const y=eyes===3&&i===1?46:52,r=eyes===1?15:10,ir=r*.62;
+    e+=`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#mqSclera)"/><circle cx="${x+r*.08}" cy="${y+r*.14}" r="${ir}" fill="${IR}"/><circle cx="${x+r*.08}" cy="${y+r*.14}" r="${ir*.52}" fill="#140c10"/><circle cx="${x+r*.3}" cy="${y-r*.18}" r="${r*.24}" fill="#fff"/><circle cx="${x-r*.2}" cy="${y+r*.42}" r="${r*.11}" fill="#fff" opacity=".85"/><path d="M${x-r*.95} ${y-r*.2} Q${x} ${y-r*1.25} ${x+r*.95} ${y-r*.2}" stroke="#1B1B2F" stroke-width="${eyes===1?2.6:2}" fill="none" stroke-linecap="round"/>`});
   const mouth=`<path d="M44 76 Q60 ${seed%2?88:70} 76 76" stroke="#1B1B2F" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M50 77 L53 83 L56 78Z M64 78 L67 83 L70 77Z" fill="#fff"/>`;
-  return `<svg class="${cls||'mon'}" viewBox="-4 -6 128 116" aria-hidden="true"><ellipse cx="60" cy="106" rx="38" ry="5" class="mon-shadow"/>${AV.clay(h+body)}<ellipse cx="42" cy="34" rx="11" ry="6" fill="#fff" opacity=".55" transform="rotate(-20 42 34)"/><circle cx="30" cy="46" r="3" fill="#fff" opacity=".6"/>${AV.clay(e)}${mouth}</svg>`;
+  return `<svg class="${cls||'mon'}" viewBox="-4 -6 128 116" aria-hidden="true"><defs><linearGradient id="mqSclera" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D5DAE8"/><stop offset=".4" stop-color="#fff"/></linearGradient></defs><ellipse cx="60" cy="106" rx="38" ry="5" class="mon-shadow"/>${AV.clay(h+body)}<ellipse cx="42" cy="34" rx="11" ry="6" fill="#fff" opacity=".55" transform="rotate(-20 42 34)"/><circle cx="30" cy="46" r="3" fill="#fff" opacity=".6"/>${AV.clay(e)}${mouth}</svg>`;
 }
 
 /* ---------- 導覽（支援手機返回鍵） ---------- */
