@@ -16,11 +16,27 @@ S.wear=S.wear||{};
 const clearedCount=()=>Object.values(S.stars).filter(x=>x>0).length;
 S.got=Math.min(AV.TOTAL,Math.max(S.got||0,clearedCount()));   // 配件至少等於已過關數
 function save(){
-  for(let k=0;k<6;k++){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){
+  for(let k=0;k<6;k++){try{localStorage.setItem(KEY,JSON.stringify(S));if(window.CL)CL.schedule();return true}catch(e){
     if(!S.wrong||!S.wrong.length)break;   // 存不下：先丟掉最舊的一半錯題（星星、配件一定要存得下）
     S.wrong.sort((a,b)=>a.t-b.t);S.wrong=S.wrong.slice(Math.ceil(S.wrong.length/2))}}
   return false;
 }
+/* ---------- 雲端帳號（cloud.js）：登入後進度自動同步；登出會先上傳再清空 ---------- */
+function cloudPut(d,mode){
+  if(mode==='clear'){localStorage.setItem(KEY,JSON.stringify({v:1,stars:{},wrong:[],sound:S.sound,last:null,solved:0}));location.reload();return}
+  if(mode==='replace'){localStorage.setItem(KEY,JSON.stringify(d));return}
+  let L;try{L=JSON.parse(localStorage.getItem(KEY))}catch(e){}L=L||{v:1,stars:{},wrong:[]};const C=d||{};
+  const mx=(a,b)=>{a=a||{};Object.keys(b||{}).forEach(k=>{if((b[k]||0)>(a[k]||0))a[k]=b[k]});return a};
+  L.stars=mx(L.stars,C.stars);L.got=Math.max(L.got||0,C.got||0);L.solved=Math.max(L.solved||0,C.solved||0);
+  if(!L.kid)L.kid=C.kid;if(!L.name)L.name=C.name;if(!L.wear||!Object.keys(L.wear).length)L.wear=C.wear||{};
+  const ks=new Set((L.wrong||[]).map(x=>x.k));L.wrong=(L.wrong||[]).concat((C.wrong||[]).filter(x=>!ks.has(x.k)));
+  L.dex=mx(L.dex,C.dex);L.mxp=mx(L.mxp,C.mxp);L.evo=Object.assign({},C.evo||{},L.evo||{});if(!L.buddy)L.buddy=C.buddy;L.gbest=Object.assign({},L.gbest||{},C.gbest||{});
+  ['balls','sballs','pts','wish','pin','day','streak','dailyC'].forEach(k=>{if(C[k]!=null)L[k]=C[k]});   // 雲端比較新：星幣、球、願望用雲端的
+  localStorage.setItem(KEY,JSON.stringify(L));
+}
+const CL=window.CLOUD?CLOUD.make({app:'math',key:'math-quest-acct',get:()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return S}},put:cloudPut,
+  has:()=>Object.keys(S.stars||{}).length>0||(S.got||0)>0||(S.pts||0)>0}):null;
+window.CL=CL;
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 
 const lid=(g,mi,li)=>`${g}-${mi}-${li}`;
@@ -168,6 +184,7 @@ window.addEventListener('popstate',()=>{
 function stars3(n,cls){let s='';for(let i=0;i<3;i++)s+=`<span class="${i<n?'st on':'st'}">★</span>`;return `<span class="stars ${cls||''}">${s}</span>`}
 
 /* ---------- 首頁：自選年級 ---------- */
+let homeAsked=false;
 function showHome(){
   view='home';P=null;document.documentElement.style.setProperty('--wc','#E07A00');document.documentElement.style.setProperty('--wd','#A85A00');
   const total=W.reduce((a,w)=>a+worldStars(w),0);
@@ -175,6 +192,7 @@ function showHome(){
     <header class="hero">
       <div class="logo">${S.kid?AV.svg(S.kid,S.wear,'av hero-av'):monster('#FF9F1C',7,'mon logo-mon')}${S.buddy&&S.dex[S.buddy]===2?monSvg(S.buddy,'herobuddy'):''}</div>
       <h1>數學大冒險</h1>
+      ${CL?`<div class="acct">${CL.chip()}</div>`:''}
       <button class="kname" id="bName">${S.name?`${S.kid==='boy'?'👦':'👧'} ${myName()} 的冒險 ✏️`:'✏️ 寫上你的名字'}</button>
       <p>選一個年級出發！五個世界都已開放。</p>
       <div class="pill">★ 已收集 ${total} 顆星星</div>
@@ -213,6 +231,9 @@ function showHome(){
   $('#bSound').onclick=()=>{S.sound=!S.sound;save();showHome()};
   $('#bReset').onclick=()=>{if(confirm('確定要清除所有星星和錯題紀錄嗎？（配件和抓到的怪物也會清除）')&&confirm('真的要清除嗎？清除後無法復原。')){S={v:1,stars:{},wrong:[],sound:S.sound,last:null,solved:0,kid:S.kid,name:S.name,wear:{},got:0,dex:{},mxp:{},evo:{},buddy:null,balls:5,sballs:0,day:{d:'',n:0,got:0},streak:{last:'',n:0},pts:0,wish:S.wish,pin:S.pin,dailyC:'',gbest:{}};save();showHome()}};
   window.scrollTo(0,0);
+  if(CL)CL.bind(app);
+  if(CL&&CL.user()&&!S.name){S.name=cleanName(CL.user());save();const b=$('#bName');if(b)b.textContent=`${S.kid==='boy'?'👦':'👧'} ${myName()} 的冒險 ✏️`}
+  if(CL&&!CL.user()&&!homeAsked){homeAsked=true;CL.first(()=>{if(!S.kid)showPicker()});return}
   if(!S.kid)showPicker();
 }
 
@@ -265,8 +286,10 @@ function showPicker(){
   const d=document.createElement('div');d.className='modal';
   d.innerHTML=`<div class="mbox pick"><h3>選一個你的冒險夥伴</h3><p class="note">每過一關，就能拿到一個裝扮的配件！</p>
     <input class="nmin" id="pkName" maxlength="10" autocomplete="off" placeholder="寫上你的名字" value="${myName()}">
+    ${CL&&!CL.user()?`<p class="note">已經有帳號了？ <button class="cl-chip" id="pkLogin">☁️ 登入</button></p>`:''}
     <div class="kids"><button class="kid" data-k="boy">${AV.svg('boy',{},'av')}<b>男生</b></button><button class="kid" data-k="girl">${AV.svg('girl',{},'av')}<b>女生</b></button></div></div>`;
   document.body.appendChild(d);
+  const pl=$('#pkLogin');if(pl)pl.onclick=()=>{d.remove();CL.ui('login',()=>{if(!S.kid)showPicker()})};
   d.querySelectorAll('.kid').forEach(b=>b.onclick=()=>{sfx.ok();S.kid=b.dataset.k;const n=cleanName($('#pkName').value);if(n)S.name=n;save();d.remove();showHome()});
 }
 
@@ -688,6 +711,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
 }
 
 if(location.hash==='#test')window.__mq={get P(){return P},check,ansText,speechText,render:renderQ};
+if(CL)CL.sync().then(ch=>{if(ch)location.reload()});
 window.MQ={get S(){return S},save,sfx,confetti,toast,onCorrect,addPts,pushNav,showHome,setView:v=>{view=v},app,say,stopSay,today,world,W,escH,catchPanel};
 showHome();
 })();

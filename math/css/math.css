@@ -672,3 +672,4 @@ body{font-family:var(--font);background:var(--bg) linear-gradient(180deg,var(--s
 .wgo.off{color:var(--soft);background:var(--chip);box-shadow:0 3px 0 var(--edge)}
 .wst{flex:none;font-size:13px;font-weight:800;color:#6A3FD1}
 .wdone{display:flex;flex-wrap:wrap;gap:6px}.wdone span{padding:4px 10px;border-radius:999px;background:var(--chip);font-weight:700;font-size:13px}
+.acct{position:relative;margin:-4px 0 6px}
