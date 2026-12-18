@@ -29,7 +29,7 @@ S("V","V","volcano","火山",{body:"pear",c:"#a0705a",top:"flame",c2:"#ff6a2a",m
 S("W","W","whale","鯨魚",{body:"wide",c:"#3b9cff",top:"fin",tail:"fish",mouth:"smile",ir:"#123a6a",belly:"#d6ecff",feet:false},{n:"star whale",zh:"星空鯨",spec:{c:"#5a5acf",pat:"stars",pc:"#ffe066",extra:"gem",xc:"#5ad8ff"}}),
 S("X","X","x-ray fish","X光魚",{body:"round",c:"#c9f0ff",top:"fin",tail:"fish",tc:"#7fd3ff",pat:"stripes",pc:"#7fb8d8",mouth:"o",ir:"#1f6fd1",feet:false}),
 S("Y","Y","yak","犛牛",{body:"wide",c:"#8a5a3a",top:"curl",c2:"#f0e0c0",mouth:"w",ir:"#2a1a10",belly:"#b88a6a"}),
-S("Z","Z","zebra","斑馬",{body:"round",c:"#ffffff",top:"bunny",pat:"stripes",pc:"#2b2a33",tail:"stripe",mouth:"smile",ir:"#2b2a33"}),
+S("Z","Z","zebra","斑馬",{body:"round",c:"#f6f6fa",top:"tuft",c2:"#2b2a33",pat:"scales",pc:"#2b2a33",tail:"stripe",mouth:"smile",ir:"#2b2a33",belly:"#ffffff"}),
 ];
 LETTERS.forEach(x=>x.spec.letter=x.L.toUpperCase()+x.L.toLowerCase());
 const UNITS=[
