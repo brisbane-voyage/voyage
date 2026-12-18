@@ -16,11 +16,27 @@ S.wear=S.wear||{};
 const clearedCount=()=>Object.values(S.stars).filter(x=>x>0).length;
 S.got=Math.min(AV.TOTAL,Math.max(S.got||0,clearedCount()));   // 配件至少等於已過關數
 function save(){
-  for(let k=0;k<6;k++){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){
+  for(let k=0;k<6;k++){try{localStorage.setItem(KEY,JSON.stringify(S));if(window.CL)CL.schedule();return true}catch(e){
     if(!S.wrong||!S.wrong.length)break;   // 存不下：先丟掉最舊的一半錯題（星星、配件一定要存得下）
     S.wrong.sort((a,b)=>a.t-b.t);S.wrong=S.wrong.slice(Math.ceil(S.wrong.length/2))}}
   return false;
 }
+/* ---------- 雲端帳號（cloud.js）：登入後進度自動同步；登出會先上傳再清空 ---------- */
+function cloudPut(d,mode){
+  if(mode==='clear'){localStorage.setItem(KEY,JSON.stringify({v:1,stars:{},wrong:[],sound:S.sound,last:null,solved:0}));location.reload();return}
+  if(mode==='replace'){localStorage.setItem(KEY,JSON.stringify(d));return}
+  let L;try{L=JSON.parse(localStorage.getItem(KEY))}catch(e){}L=L||{v:1,stars:{},wrong:[]};const C=d||{};
+  const mx=(a,b)=>{a=a||{};Object.keys(b||{}).forEach(k=>{if((b[k]||0)>(a[k]||0))a[k]=b[k]});return a};
+  L.stars=mx(L.stars,C.stars);L.got=Math.max(L.got||0,C.got||0);L.solved=Math.max(L.solved||0,C.solved||0);
+  if(!L.kid)L.kid=C.kid;if(!L.name)L.name=C.name;if(!L.wear||!Object.keys(L.wear).length)L.wear=C.wear||{};
+  const ks=new Set((L.wrong||[]).map(x=>x.k));L.wrong=(L.wrong||[]).concat((C.wrong||[]).filter(x=>!ks.has(x.k)));
+  L.dex=mx(L.dex,C.dex);L.mxp=mx(L.mxp,C.mxp);L.evo=Object.assign({},C.evo||{},L.evo||{});if(!L.buddy)L.buddy=C.buddy;L.gbest=Object.assign({},L.gbest||{},C.gbest||{});
+  ['balls','sballs','pts','wish','pin','day','streak','dailyC'].forEach(k=>{if(C[k]!=null)L[k]=C[k]});   // 雲端比較新：星幣、球、願望用雲端的
+  localStorage.setItem(KEY,JSON.stringify(L));
+}
+const CL=window.CLOUD?CLOUD.make({app:'math',key:'math-quest-acct',get:()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return S}},put:cloudPut,
+  has:()=>Object.keys(S.stars||{}).length>0||(S.got||0)>0||(S.pts||0)>0}):null;
+window.CL=CL;
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 
 const lid=(g,mi,li)=>`${g}-${mi}-${li}`;
@@ -72,6 +88,9 @@ const MONS=window.MQ_MONS||[],MA=window.MONART;
 const WILD_HP=4,DAY_GOAL=20,EVO_XP=30,CATCH_RATE=.75;
 S.dex=S.dex||{};S.mxp=S.mxp||{};S.evo=S.evo||{};S.buddy=S.buddy||null;
 if(S.balls==null)S.balls=5;S.sballs=S.sballs||0;S.day=S.day||{d:'',n:0,got:0};S.streak=S.streak||{last:'',n:0};
+/* 星幣與許願池：S.pts 星幣、S.wish [{id,t,p,st:'open'|'ask'|'done'|'idea',at}]、S.pin 爸媽密碼、S.dailyC 今天的每日挑戰是否完成、S.gbest 小遊戲最佳紀錄 */
+S.pts=S.pts||0;S.wish=S.wish||[];S.pin=S.pin||'';S.dailyC=S.dailyC||'';S.gbest=S.gbest||{};
+function addPts(n){if(n>0){S.pts=(S.pts||0)+n}return n}
 const monById=id=>MONS.find(m=>m.id===id);
 const monName=id=>{const m=monById(id);return m?(S.evo[id]&&m.evo?m.evo.n:m.n):''};
 const monSvg=(id,cls)=>{const m=monById(id);if(!m||!MA)return '';return `<span class="dmon ${cls||''}">${MA.draw(m.spec,S.evo[id]&&m.evo?2:1)}</span>`};
@@ -112,7 +131,7 @@ function bindCatch(p){
     box.querySelector('.balls').innerHTML='';const mon=box.querySelector('.dmon');mon.classList.add('inball');
     const ball=document.createElement('span');ball.className='pball'+(sup?' super':'');box.insertBefore(ball,mon);
     setTimeout(()=>{
-      if(ok){const first=S.dex[w.id]!==2;S.dex[w.id]=2;if(first&&!S.buddy)S.buddy=w.id;if(!first)S.balls++;save();sfx.win();confetti();
+      if(ok){const first=S.dex[w.id]!==2;S.dex[w.id]=2;if(first&&!S.buddy)S.buddy=w.id;if(!first)S.balls++;addPts(first?10:2);save();sfx.win();confetti();
         ball.classList.add('done');$('#catchMsg').innerHTML=first?`🎉 抓到了！<b>${monName(w.id)}</b> 加入圖鑑（${caughtN()}/${MONS.length}）`:`又抓到 <b>${monName(w.id)}</b> 一次！牠送你 1 顆 🫧 抓抓球`;
         if(first)box.insertAdjacentHTML('beforeend',`<button class="say" id="bSeeDex">📕 看圖鑑</button>`);const sd=$('#bSeeDex');if(sd)sd.onclick=()=>{pushNav();showDex(world(p.g).g)}}
       else{ball.remove();mon.classList.remove('inball');mon.classList.add('pop');sfx.bad();$('#catchMsg').innerHTML=`差一點！<b>${monName(w.id)}</b> 跳出來了，再丟一次！`;
@@ -158,12 +177,14 @@ function pushNav(){if(!(history.state&&history.state.mq))history.pushState({mq:1
 window.addEventListener('popstate',()=>{
   if(view==='play'){if(confirm('要離開這一關嗎？這一關的進度不會保存。')){P=null;showWorld(cur.g)}pushNav();return}
   if(view==='result'||view==='book'||view==='table'){stopSay();showWorld(cur.g);pushNav();return}
-  if(view==='world'||view==='wardrobe'||view==='dex'){showHome();return}
+  if(view==='games'&&window.MQG&&MQG.playing()){MQG.hub();pushNav();return}
+  if(['world','wardrobe','dex','games','wish'].includes(view)){showHome();return}
 });
 
 function stars3(n,cls){let s='';for(let i=0;i<3;i++)s+=`<span class="${i<n?'st on':'st'}">★</span>`;return `<span class="stars ${cls||''}">${s}</span>`}
 
 /* ---------- 首頁：自選年級 ---------- */
+let homeAsked=false;
 function showHome(){
   view='home';P=null;document.documentElement.style.setProperty('--wc','#E07A00');document.documentElement.style.setProperty('--wd','#A85A00');
   const total=W.reduce((a,w)=>a+worldStars(w),0);
@@ -171,12 +192,18 @@ function showHome(){
     <header class="hero">
       <div class="logo">${S.kid?AV.svg(S.kid,S.wear,'av hero-av'):monster('#FF9F1C',7,'mon logo-mon')}${S.buddy&&S.dex[S.buddy]===2?monSvg(S.buddy,'herobuddy'):''}</div>
       <h1>數學大冒險</h1>
+      ${CL?`<div class="acct">${CL.chip()}</div>`:''}
       <button class="kname" id="bName">${S.name?`${S.kid==='boy'?'👦':'👧'} ${myName()} 的冒險 ✏️`:'✏️ 寫上你的名字'}</button>
       <p>選一個年級出發！五個世界都已開放。</p>
       <div class="pill">★ 已收集 ${total} 顆星星</div>
       <div class="hbtns"><button class="dressbtn" id="bDress">👕 換裝 ${S.got}/${AV.TOTAL}</button><button class="dressbtn dexbtn" id="bDex">📕 圖鑑 ${caughtN()}/${MONS.length}</button></div>
       <div class="daily"><span>🎯 今天答對 <b>${S.day.d===today()?S.day.n:0}</b>/${DAY_GOAL} 題${S.day.d===today()&&S.day.got?' ✅':'，達成送 3 顆抓抓球'}</span><span>🫧 ${S.balls}　🌟 ${S.sballs}</span></div>
     </header>
+    <div class="hub">
+      <button class="hubcard daily-c ${S.dailyC===today()?'done':''}" id="bDaily"><span class="hi">📅</span><span class="ht"><b>每日挑戰</b><small>${S.dailyC===today()?'今天完成了！明天再來 ✅':`${world(S.last||2).name}・8 題，完成送 30 🪙＋1 🫧`}</small></span></button>
+      <button class="hubcard games-c" id="bGames"><span class="hi">🎮</span><span class="ht"><b>小遊戲</b><small>商店・打地鼠・披薩・時鐘</small></span></button>
+      <button class="hubcard wish-c" id="bWish"><span class="hi">🌠</span><span class="ht"><b>許願池</b><small>🪙 ${S.pts} 個星幣</small></span></button>
+    </div>
     <div class="worlds">${W.map(w=>{const s=worldStars(w),max=w.maps.length*12;const cleared=w.maps.filter((m,mi)=>star(w.g,mi,3)>0).length;
       return `<button class="wcard" data-g="${w.g}" style="--c:${w.color};--d:${w.dark}">
         <span class="wicon">${w.icon}</span>
@@ -196,11 +223,17 @@ function showHome(){
   $('#bInstall').onclick=showInstall;
   $('#bBackup').onclick=showBackup;
   $('#bName').onclick=()=>{sfx.tap();askName()};
+  $('#bDaily').onclick=()=>{sfx.tap();if(S.dailyC===today()&&!confirm('今天已經完成了，要再玩一次嗎？（不會再送獎勵）'))return;startDaily(S.last||2)};
+  $('#bGames').onclick=()=>{sfx.tap();pushNav();MQG.hub()};
+  $('#bWish').onclick=()=>{sfx.tap();pushNav();MQG.wish()};
   $('#bDex').onclick=()=>{sfx.tap();pushNav();showDex(S.last||2)};
   $('#bDress').onclick=()=>{sfx.tap();if(!S.kid)return showPicker();pushNav();showWardrobe()};
   $('#bSound').onclick=()=>{S.sound=!S.sound;save();showHome()};
-  $('#bReset').onclick=()=>{if(confirm('確定要清除所有星星和錯題紀錄嗎？（配件和抓到的怪物也會清除）')&&confirm('真的要清除嗎？清除後無法復原。')){S={v:1,stars:{},wrong:[],sound:S.sound,last:null,solved:0,kid:S.kid,name:S.name,wear:{},got:0,dex:{},mxp:{},evo:{},buddy:null,balls:5,sballs:0,day:{d:'',n:0,got:0},streak:{last:'',n:0}};save();showHome()}};
+  $('#bReset').onclick=()=>{if(confirm('確定要清除所有星星和錯題紀錄嗎？（配件和抓到的怪物也會清除）')&&confirm('真的要清除嗎？清除後無法復原。')){S={v:1,stars:{},wrong:[],sound:S.sound,last:null,solved:0,kid:S.kid,name:S.name,wear:{},got:0,dex:{},mxp:{},evo:{},buddy:null,balls:5,sballs:0,day:{d:'',n:0,got:0},streak:{last:'',n:0},pts:0,wish:S.wish,pin:S.pin,dailyC:'',gbest:{}};save();showHome()}};
   window.scrollTo(0,0);
+  if(CL)CL.bind(app);
+  if(CL&&CL.user()&&!S.name){S.name=cleanName(CL.user());save();const b=$('#bName');if(b)b.textContent=`${S.kid==='boy'?'👦':'👧'} ${myName()} 的冒險 ✏️`}
+  if(CL&&!CL.user()&&!homeAsked){homeAsked=true;CL.first(()=>{if(!S.kid)showPicker()});return}
   if(!S.kid)showPicker();
 }
 
@@ -223,7 +256,7 @@ const enc=o=>'MQ1-'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 function dec64(t){t=(t||'').trim().replace(/\s+/g,'');if(!t.startsWith('MQ1-'))return null;try{return JSON.parse(decodeURIComponent(escape(atob(t.slice(4)))))}catch(e){return null}}
 function showBackup(){
   if($('.modal'))return;
-  const code=enc({v:1,stars:S.stars,got:S.got,kid:S.kid||null,name:S.name||'',wear:S.wear||{},solved:S.solved||0,dex:S.dex,mxp:S.mxp,evo:S.evo,buddy:S.buddy,balls:S.balls,sballs:S.sballs});
+  const code=enc({v:1,stars:S.stars,got:S.got,kid:S.kid||null,name:S.name||'',wear:S.wear||{},solved:S.solved||0,dex:S.dex,mxp:S.mxp,evo:S.evo,buddy:S.buddy,balls:S.balls,sballs:S.sballs,pts:S.pts,wish:S.wish,pin:S.pin});
   const d=document.createElement('div');d.className='modal';
   d.innerHTML=`<div class="mbox"><h3>💾 備份進度</h3>
     <p class="note">把這串備份碼存起來（傳給自己、貼到記事本都可以）。換手機或重新安裝 App 後，貼回來就能找回星星和配件。</p>
@@ -243,7 +276,7 @@ function showBackup(){
     Object.keys(o.stars).forEach(k=>{if((o.stars[k]||0)>(S.stars[k]||0))S.stars[k]=o.stars[k]});
     S.got=Math.min(AV.TOTAL,Math.max(S.got||0,o.got||0,clearedCount()));
     if(o.kid)S.kid=o.kid;if(o.name)S.name=cleanName(o.name);if(o.wear&&Object.keys(o.wear).length)S.wear=o.wear;S.solved=Math.max(S.solved||0,o.solved||0);
-    if(o.dex)Object.keys(o.dex).forEach(k=>{if((o.dex[k]||0)>(S.dex[k]||0))S.dex[k]=o.dex[k]});if(o.mxp)Object.keys(o.mxp).forEach(k=>{S.mxp[k]=Math.max(S.mxp[k]||0,o.mxp[k]||0)});if(o.evo)Object.assign(S.evo,o.evo);if(o.buddy&&!S.buddy)S.buddy=o.buddy;S.balls=Math.max(S.balls,o.balls||0);S.sballs=Math.max(S.sballs,o.sballs||0);
+    if(o.dex)Object.keys(o.dex).forEach(k=>{if((o.dex[k]||0)>(S.dex[k]||0))S.dex[k]=o.dex[k]});if(o.mxp)Object.keys(o.mxp).forEach(k=>{S.mxp[k]=Math.max(S.mxp[k]||0,o.mxp[k]||0)});if(o.evo)Object.assign(S.evo,o.evo);if(o.buddy&&!S.buddy)S.buddy=o.buddy;S.balls=Math.max(S.balls,o.balls||0);S.sballs=Math.max(S.sballs,o.sballs||0);S.pts=Math.max(S.pts||0,o.pts||0);if(o.wish&&o.wish.length&&!S.wish.length)S.wish=o.wish;if(o.pin&&!S.pin)S.pin=o.pin;
     save();d.remove();showHome();alert('還原完成！');};
 }
 
@@ -253,8 +286,10 @@ function showPicker(){
   const d=document.createElement('div');d.className='modal';
   d.innerHTML=`<div class="mbox pick"><h3>選一個你的冒險夥伴</h3><p class="note">每過一關，就能拿到一個裝扮的配件！</p>
     <input class="nmin" id="pkName" maxlength="10" autocomplete="off" placeholder="寫上你的名字" value="${myName()}">
+    ${CL&&!CL.user()?`<p class="note">已經有帳號了？ <button class="cl-chip" id="pkLogin">☁️ 登入</button></p>`:''}
     <div class="kids"><button class="kid" data-k="boy">${AV.svg('boy',{},'av')}<b>男生</b></button><button class="kid" data-k="girl">${AV.svg('girl',{},'av')}<b>女生</b></button></div></div>`;
   document.body.appendChild(d);
+  const pl=$('#pkLogin');if(pl)pl.onclick=()=>{d.remove();CL.ui('login',()=>{if(!S.kid)showPicker()})};
   d.querySelectorAll('.kid').forEach(b=>b.onclick=()=>{sfx.ok();S.kid=b.dataset.k;const n=cleanName($('#pkName').value);if(n)S.name=n;save();d.remove();showHome()});
 }
 
@@ -380,6 +415,13 @@ function startLevel(g,mi,li){
   }else{P.queue.push(makeQ(gens,seen))}
   view='play';renderQ();
 }
+/* 每日挑戰：今天開放的地圖裡隨機出 8 題；第一次完成（≥1 星）送 30 星幣＋1 顆抓抓球 */
+function startDaily(g){
+  const w=world(g);let gens=[];w.maps.forEach((m,mi)=>{if(mapOpen(g,mi))gens=gens.concat(m.gens)});if(!gens.length)gens=w.maps[0].gens;
+  const seen=new Set();P={mode:'level',daily:true,g,mi:-1,li:-1,gens,seen,queue:[],idx:0,first:0,total:0,hearts:BOSS_HEARTS,hp:BOSS_HP,cleared:0,reviewFixed:0};
+  for(let i=0;i<NORMAL_Q;i++)P.queue.push(makeQ(gens,seen));P.wild=pickWild(g);save();
+  view='play';renderQ();
+}
 function startReview(g){
   const list=shuffle(bookOf(g)).slice(0,10);if(!list.length)return;
   P={mode:'review',g,mi:-1,li:-1,queue:list.map(r=>Object.assign({},r,{review:r.id})),idx:0,first:0,total:0,reviewFixed:0,seen:new Set()};
@@ -502,7 +544,7 @@ function submit(choice){
   closeScratch();
   const q=P.q,ok=check(q.a,P.vals,choice);P.done=true;paint();
   const counts=!q.review&&!q.retry;
-  if(counts){P.total++;if(ok)P.first++}
+  if(counts){P.total++;if(ok){P.first++;addPts(1)}}
   if(ok){S.solved=(S.solved||0)+1;onCorrect()}
   if(q.review){if(ok){S.wrong=S.wrong.filter(x=>x.id!==q.review);P.reviewFixed++}else bumpWrong(q.review)}
   else if(!ok)addWrong(q);
@@ -562,8 +604,11 @@ function finish(win){
     const n=p.total,c=p.first;stars=c===n?3:c>=n-2?2:c>=Math.ceil(n/2)?1:0;
     title=stars?(S.name?`${myName()}，過關了！`:'過關了！'):(S.name?`${myName()}，再挑戰一次！`:'再挑戰一次！');msg=`第一次就答對 ${c}/${n} 題。${stars?'':'答對一半以上就能過關。'}`;
   }
-  let gift=null;
-  if(p.mode!=='review'&&stars){
+  let gift=null,earn=0;
+  if(p.daily&&stars){title=(S.name?myName()+'，':'')+'每日挑戰完成！';if(S.dailyC!==today()){S.dailyC=today();earn+=addPts(30);S.balls++;unlock=`<div class="unlock">📅 今天的每日挑戰完成！送你 1 顆 🫧 抓抓球</div>`}}
+  if(!p.daily&&p.mode==='level'&&stars)earn+=addPts(stars*5);
+  if(p.mode==='boss'&&win)earn+=addPts(20+stars*5);
+  if(!p.daily&&p.mode!=='review'&&stars){
     const k=lid(p.g,p.mi,p.li),before=S.stars[k]||0;
     if(!before&&S.got<AV.TOTAL){gift=AV.item(S.got);S.got++}   // 第一次過這一關：送一個配件
     if(p.li===3&&!before&&p.mi+1<w.maps.length)unlock=`<div class="unlock">🗺️ 新地圖解鎖：${w.maps[p.mi+1].t}</div>`;
@@ -571,7 +616,8 @@ function finish(win){
     if(stars>before)S.stars[k]=stars;save();
   }
   stars?sfx.win():sfx.lose();
-  const nextLv=p.mode==='review'?null:p.li<3?[p.mi,p.li+1]:p.mi+1<w.maps.length?[p.mi+1,0]:null;
+  if(earn)save();
+  const nextLv=p.mode==='review'||p.daily?null:p.li<3?[p.mi,p.li+1]:p.mi+1<w.maps.length?[p.mi+1,0]:null;
   const canNext=stars&&nextLv&&lvOpen(p.g,nextLv[0],nextLv[1]);
   app.innerHTML=`<section class="screen result">
     <div class="rcard">
@@ -581,6 +627,7 @@ function finish(win){
       <p>${msg}</p>${p.mode!=='review'&&p.mode!=='boss'?`<p class="note">${p.mi>=0?w.maps[p.mi].t+'・'+LV_NAME[p.li]:''}</p>`:''}
       ${p.reviewFixed&&p.mode!=='review'?`<p class="note">順便清掉 ${p.reviewFixed} 題錯題 📒</p>`:''}
       ${unlock}
+      <div class="earn">🪙 這一關得到 <b>${p.first+(earn||0)}</b> 個星幣　<small>共 ${S.pts} 個</small></div>
       ${p.mode==='level'?catchPanel(p,stars>0):''}${evoPanel()}
       ${gift?`<div class="gift"><div class="giftav">${AV.svg(S.kid||'boy',{[gift.slot]:gift.i},'av')}</div><div class="gtxt"><b>🎁 得到新配件！</b><span>${gift.name}</span>${S.kid?'<button class="say" id="bWear">馬上穿上</button>':''}</div></div>`:''}
       <div class="rbtns">
@@ -594,8 +641,8 @@ function finish(win){
   bindCatch(p);
   const bw=$('#bWear');if(bw)bw.onclick=()=>{S.wear[gift.slot]=gift.i;save();bw.textContent='已經穿上 ✓';bw.disabled=true;const r=$('.rav');if(r)r.innerHTML=AV.svg(S.kid,S.wear,'av')};
   if(canNext)$('#bNextLv').onclick=()=>startLevel(p.g,nextLv[0],nextLv[1]);
-  const ag=$('#bAgain');if(ag)ag.onclick=()=>p.mode==='review'?startReview(p.g):startLevel(p.g,p.mi,p.li);
-  $('#bMap').onclick=()=>showWorld(p.g);
+  const ag=$('#bAgain');if(ag)ag.onclick=()=>p.daily?startDaily(p.g):p.mode==='review'?startReview(p.g):startLevel(p.g,p.mi,p.li);
+  $('#bMap').onclick=()=>p.daily?showHome():showWorld(p.g);
   P=null;window.scrollTo(0,0);
 }
 function confetti(){const box=document.createElement('div');box.className='confetti';const cs=['#FFB13D','#F0506E','#2EB872','#1E6FD9','#8B5CF6'];
@@ -664,5 +711,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
 }
 
 if(location.hash==='#test')window.__mq={get P(){return P},check,ansText,speechText,render:renderQ};
+if(CL)CL.sync().then(ch=>{if(ch)location.reload()});
+window.MQ={get S(){return S},save,sfx,confetti,toast,onCorrect,addPts,pushNav,showHome,setView:v=>{view=v},app,say,stopSay,today,world,W,escH,catchPanel};
 showHome();
 })();

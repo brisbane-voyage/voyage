@@ -11,6 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
+<script src="cloud.js"></script>
 <script src="avatar.js"></script>
 <script src="mons-art.js"></script>
 <script src="sprites.js"></script>
@@ -40,7 +41,7 @@ header p{margin:0 0 10px;color:var(--mute);font-size:13px}
 </style>
 <header>
 <div class="hrow"><div><h1>🌟 三上英語練習小幫手</h1>
-<p>搭配康軒 Wonder World 1 的單字與句型・非官方練習</p></div><button id="me" class="me" aria-label="我的角色"></button></div>
+<p>搭配康軒 Wonder World 1 的單字與句型・非官方練習</p><div id="acct" class="acct"></div></div><button id="me" class="me" aria-label="我的角色"></button></div>
 <div id="spbar" class="spbar"></div>
 <div class="row" id="units"></div>
 <div class="row" id="modes"></div>
@@ -240,6 +241,7 @@ header p{color:rgba(255,255,255,.92);font-weight:600;font-size:12.5px}
 @media (prefers-reduced-motion:reduce){.end .stars .s:nth-child(2){transform:none}}
 </style>
 <style>
+.acct{margin-top:6px}.acct .cl-chip{background:rgba(255,255,255,.28);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.2)}
 /* ===== 字母精靈圖鑑（2026-12）：野生精靈、抓抓球、圖鑑 ===== */
 .dmon{display:inline-block;line-height:0}.dmon svg{width:100%;height:auto;display:block}
 .dmon.sil svg{filter:brightness(0);opacity:.2}.dmon.gray svg{filter:grayscale(1);opacity:.55}
@@ -298,7 +300,7 @@ header p{color:rgba(255,255,255,.92);font-weight:600;font-size:12.5px}
 .sinfo .dmon{width:110px;flex:none}.sinfo b{font-size:18px}
 </style>
 <section id="stage"></section>
-<p class="note">點任何單字或 🔊 都能聽發音。聽不到聲音時，請把手機靜音鍵關掉、音量調大，再點一次 🔊。<br>版本 v17</p>
+<p class="note">點任何單字或 🔊 都能聽發音。聽不到聲音時，請把手機靜音鍵關掉、音量調大，再點一次 🔊。<br>版本 v18</p>
 </main>
 <script>
 const U=[
@@ -581,6 +583,23 @@ function endT(){
  stage.innerHTML=`<div class="end"><div class="stars">${ST(st)}</div><div class="score">${pts} 分</div><div class="zh">${NN()?AV.esc(AV.name())+"・":""}${U[u].n}・答對 ${score} / ${qs.length} 題</div><button class="go" id="again">再考一次</button>${window.AV?AV.gift(st):""}</div>`+(wrong.length?`<div class="sec">📌 要再複習的題目</div>`+wrong.map(r=>`<div class="sent">${r}</div>`).join(""):"");
  $("again").onclick=start;celebrate(st);
 }
+/* 雲端帳號（cloud.js）：把所有 ww1: 開頭的存檔一起同步；登出先上傳再清空 */
+const ACK="ww1:acct",wwKeys=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("ww1:")&&k!=ACK)o[k]=localStorage.getItem(k)}return o};
+function wwPut(d,mode){
+ const clear=()=>Object.keys(wwKeys()).forEach(k=>{if(k!="ww1:rate"&&k!="ww1:voice")localStorage.removeItem(k)});
+ if(mode=="clear"){clear();location.reload();return}
+ const C=(d&&d.keys)||{};
+ if(mode=="replace"){clear();Object.keys(C).forEach(k=>localStorage.setItem(k,C[k]));return}
+ const J=t=>{try{return JSON.parse(t)}catch(e){return null}};
+ Object.keys(C).forEach(k=>{const L=localStorage.getItem(k),c=C[k];
+  if(L==null){localStorage.setItem(k,c);return}
+  if(/^\d+$/.test(L)&&/^\d+$/.test(c)){if(+c>+L)localStorage.setItem(k,c);return}
+  if(k=="ww1:av"){const a=J(L)||{},b=J(c)||{};a.got=[...new Set((a.got||[]).concat(b.got||[]))];["pass","d","w"].forEach(x=>{if((b[x]??-1)>(a[x]??-1))a[x]=b[x]});if(!a.g)a.g=b.g;if(!a.n)a.n=b.n;localStorage.setItem(k,JSON.stringify(a));return}
+  if(k=="ww1:dex"){const a=J(L)||{},b=J(c)||{};const mx=(x,y)=>{x=x||{};Object.keys(y||{}).forEach(i=>{if((y[i]||0)>(x[i]||0))x[i]=y[i]});return x};a.dex=mx(a.dex,b.dex);a.xp=mx(a.xp,b.xp);a.evo=Object.assign({},b.evo||{},a.evo||{});if(!a.buddy)a.buddy=b.buddy;["balls","sb","day","streak","pts","wish","pin"].forEach(x=>{if(b[x]!=null)a[x]=b[x]});localStorage.setItem(k,JSON.stringify(a));return}
+ });
+}
+const CL=window.CLOUD?CLOUD.make({app:"sanshang",key:ACK,get:()=>({keys:wwKeys()}),put:wwPut,has:()=>Object.keys(wwKeys()).some(k=>k!="ww1:rate"&&k!="ww1:voice")}):null;
+if(CL){$("acct").innerHTML=CL.chip();CL.bind($("acct"));CL.first();CL.sync().then(ch=>{if(ch)location.reload()});let snap=JSON.stringify(wwKeys());setInterval(()=>{const n=JSON.stringify(wwKeys());if(n!=snap){snap=n;CL.schedule()}},5000)}
 start();
 if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!rl){rl=true;location.reload()}});window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update()})}).catch(()=>{}))}
 </script>
