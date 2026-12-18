@@ -60,7 +60,7 @@ function monster(color,seed,cls){
   let e='';const ex=eyes===1?[60]:eyes===2?[45,75]:[40,60,80];
   ex.forEach((x,i)=>{const y=eyes===3&&i===1?46:52;e+=`<circle cx="${x}" cy="${y}" r="${eyes===1?14:9}" fill="#fff"/><circle cx="${x+2}" cy="${y+2}" r="${eyes===1?6:4}" fill="#1B1B2F"/>`});
   const mouth=`<path d="M44 76 Q60 ${seed%2?88:70} 76 76" stroke="#1B1B2F" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M50 77 L53 83 L56 78Z M64 78 L67 83 L70 77Z" fill="#fff"/>`;
-  return `<svg class="${cls||'mon'}" viewBox="-4 -6 128 116" aria-hidden="true"><ellipse cx="60" cy="106" rx="38" ry="5" class="mon-shadow"/>${h}${body}<ellipse cx="44" cy="40" rx="10" ry="6" fill="#fff" opacity=".25"/>${e}${mouth}</svg>`;
+  return `<svg class="${cls||'mon'}" viewBox="-4 -6 128 116" aria-hidden="true"><ellipse cx="60" cy="106" rx="38" ry="5" class="mon-shadow"/>${AV.clay(h+body)}<ellipse cx="42" cy="34" rx="11" ry="6" fill="#fff" opacity=".55" transform="rotate(-20 42 34)"/><circle cx="30" cy="46" r="3" fill="#fff" opacity=".6"/>${AV.clay(e)}${mouth}</svg>`;
 }
 
 /* ---------- 導覽（支援手機返回鍵） ---------- */
@@ -76,11 +76,11 @@ function stars3(n,cls){let s='';for(let i=0;i<3;i++)s+=`<span class="${i<n?'st o
 
 /* ---------- 首頁：自選年級 ---------- */
 function showHome(){
-  view='home';P=null;document.documentElement.style.setProperty('--wc','#1E6FD9');document.documentElement.style.setProperty('--wd','#1554A8');
+  view='home';P=null;document.documentElement.style.setProperty('--wc','#E07A00');document.documentElement.style.setProperty('--wd','#A85A00');
   const total=W.reduce((a,w)=>a+worldStars(w),0);
   app.innerHTML=`<section class="screen home">
     <header class="hero">
-      <div class="logo">${S.kid?AV.svg(S.kid,S.wear,'av hero-av'):monster('#1E6FD9',7,'mon logo-mon')}</div>
+      <div class="logo">${S.kid?AV.svg(S.kid,S.wear,'av hero-av'):monster('#FF9F1C',7,'mon logo-mon')}</div>
       <h1>數學大冒險</h1>
       <button class="kname" id="bName">${S.name?`${S.kid==='boy'?'👦':'👧'} ${myName()} 的冒險 ✏️`:'✏️ 寫上你的名字'}</button>
       <p>選一個年級出發！五個世界都已開放。</p>

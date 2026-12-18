@@ -6,6 +6,22 @@ const SKIN='#FFD9B8',INK='#2B2B3A';
 const COLORS=[['紅','#F0506E'],['藍','#3B82F6'],['綠','#22B573'],['紫','#8B5CF6'],['金','#F5B700']];
 const star=(cx,cy,r,fill)=>{let p=[];for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,rr=i%2?r*.45:r;p.push((cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1))}return `<polygon points="${p.join(' ')}" fill="${fill}"/>`};
 const heart=(cx,cy,s,fill)=>`<path d="M${cx} ${cy+s*.9} C${cx-s*1.6} ${cy-s*.2} ${cx-s*.6} ${cy-s*1.3} ${cx} ${cy-s*.35} C${cx+s*.6} ${cy-s*1.3} ${cx+s*1.6} ${cy-s*.2} ${cx} ${cy+s*.9}Z" fill="${fill}"/>`;
+/* 立體黏土光影：把 SVG 裡的純色 fill 換成「左上亮、右下暗」的放射漸層（同色系），
+   每個形狀都像圓滾滾的黏土；漸層只定義一次，放在頁面上的 #clay-defs。 */
+const CLAY={};let cdefs=null;
+const hx=c=>{c=c.slice(1).toLowerCase();return c.length===3?c.split('').map(x=>x+x).join(''):c};
+const mix=(h,t,k)=>'#'+[0,2,4].map(i=>{const a=parseInt(h.substr(i,2),16),b=parseInt(t.substr(i,2),16);return Math.round(a+(b-a)*k).toString(16).padStart(2,'0')}).join('');
+function grad(c){
+  const h=hx(c),id='cl'+h;
+  if(!CLAY[id]&&typeof document!=='undefined'){
+    if(!cdefs){const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('id','clay-defs');sv.setAttribute('aria-hidden','true');sv.setAttribute('style','position:absolute;width:0;height:0;overflow:hidden');cdefs=document.createElementNS('http://www.w3.org/2000/svg','defs');sv.appendChild(cdefs);(document.body||document.documentElement).appendChild(sv)}
+    const white=h==='ffffff',g=document.createElementNS('http://www.w3.org/2000/svg','radialGradient');
+    g.setAttribute('id',id);g.setAttribute('cx','.4');g.setAttribute('cy','.34');g.setAttribute('r','.78');g.setAttribute('fx','.32');g.setAttribute('fy','.24');
+    [[0,white?'ffffff':mix(h,'ffffff',.5)],[.5,'#'+h],[1,white?'#d6dfec':mix(h,'000000',.3)]].forEach(([o,col])=>{const st=document.createElementNS('http://www.w3.org/2000/svg','stop');st.setAttribute('offset',o);st.setAttribute('stop-color',col[0]==='#'?col:'#'+col);g.appendChild(st)});
+    cdefs.appendChild(g);CLAY[id]=1}
+  return `url(#${id})`;
+}
+const clay=s=>s.replace(/fill="(#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6})"/g,(m,c)=>`fill="${grad(c)}"`);
 /* 每個配件：slot、名稱、畫法（f = 前景；b = 身體後面） */
 const ITEMS=[
  {id:'cap',slot:'head',n:'棒球帽',f:c=>`<path d="M46 74 Q48 26 100 26 Q152 26 154 74Z" fill="${c}"/><path d="M96 66 Q150 58 180 74 Q150 84 96 76Z" fill="${c}" opacity=".85"/><circle cx="100" cy="27" r="5" fill="#fff" opacity=".8"/>`},
@@ -71,7 +87,8 @@ function svg(kind,wear,cls){
   ['face','head','neck','back'].forEach(sl=>on.filter(o=>o.slot===sl&&o.base.f).forEach(o=>s+=o.base.f(o.color)));
   on.filter(o=>o.slot==='hand').forEach(o=>s+=o.base.f(o.color));
   s+=`<circle cx="158" cy="184" r="9" fill="${SKIN}"/>`;   // 右手蓋在拿著的東西上
-  return `<svg class="${cls||'av'}" viewBox="0 -16 200 262" role="img" aria-label="我的角色">${s}</svg>`;
+  const sh=`<ellipse cx="100" cy="240" rx="52" ry="8" fill="#000" opacity=".14"/>`;   // 腳下的影子
+  return `<svg class="${cls||'av'}" viewBox="0 -16 200 262" role="img" aria-label="我的角色">${sh}${clay(s)}</svg>`;
 }
-window.MQ_AV={svg,item,ITEMS,SLOTS,TOTAL,COLORS};
+window.MQ_AV={svg,item,ITEMS,SLOTS,TOTAL,COLORS,clay};
 })();

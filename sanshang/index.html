@@ -122,8 +122,122 @@ header p{margin:0 0 10px;color:var(--mute);font-size:13px}
 .kk.big2{font-size:36px;font-weight:700;margin:10px 0}
 .opt.line.kk{font-size:22px;color:var(--ink)}
 </style>
+<style>
+/* ===== 3D 糖果教室版（2026-12）：珊瑚紅＋薄荷綠、像糖果／黏土的立體按鈕；按下去會沉、放開會彈 ===== */
+:root{--bg:#FFF3EE;--bg2:#FFE6EE;--edge:#F1C9BE;--hi:rgba(255,255,255,.8);--pri2:#E8473B;--sec2:#0E7F7C;--grape:#8E5BD8;--sun:#FFC93C;
+ --font:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","PingFang TC","Noto Sans TC",system-ui,sans-serif;--spring:cubic-bezier(.34,1.7,.6,1);--sh:0 14px 24px -14px rgba(200,80,60,.45)}
+@media (prefers-color-scheme:dark){:root{--bg:#1E1A28;--bg2:#2A1F33;--card:#2B2738;--edge:#120F19;--hi:rgba(255,255,255,.12);--line:#3D3850;--chip:#3A3148;--pri2:#C9473C;--sec2:#1C8E8A;--sh:0 14px 24px -14px rgba(0,0,0,.7)}}
+body{font-family:var(--font);background:var(--bg) linear-gradient(180deg,var(--bg2) 0,var(--bg) 420px) no-repeat}
+.chip,.tab,.wcard,.opt,.tile,.say,.go,.sent,.mc,.me,.wit,.wx{transition:transform .22s var(--spring),box-shadow .22s var(--spring)}
+/* 標題：糖果招牌 */
+header .hrow{position:relative;padding:14px 12px 14px 16px;border-radius:28px;margin-bottom:10px;color:#fff;overflow:hidden;
+ background:radial-gradient(55% 60% at 12% 10%,rgba(255,255,255,.45),transparent 60%),linear-gradient(160deg,#FF8E7A 0%,#FF6B5E 45%,#F0508A 100%);
+ box-shadow:0 7px 0 #C9384F,0 16px 26px -12px rgba(200,56,79,.6),inset 0 2px 0 rgba(255,255,255,.55)}
+header .hrow::after{content:"";position:absolute;right:-30px;bottom:-40px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.35),rgba(255,255,255,0) 60%);pointer-events:none}
+header h1{font-size:clamp(18px,5.2vw,23px);line-height:1.25;font-weight:900;letter-spacing:.02em;text-shadow:0 2px 0 #C9384F,0 4px 8px rgba(120,20,40,.35)}
+header p{color:rgba(255,255,255,.92);font-weight:600;font-size:12.5px}
+.me{position:relative;z-index:1;border:0;border-radius:24px;width:84px;padding:4px 4px 6px;
+ background:radial-gradient(70% 40% at 50% 92%,#9BE3A6,#4DBB6B 70%,transparent 72%),linear-gradient(180deg,#FFFFFF,#FFF1E6);
+ box-shadow:0 5px 0 #C9384F,0 10px 14px -6px rgba(120,20,40,.45),inset 0 2px 0 #fff}
+.me:active{transform:translateY(5px);box-shadow:0 0 0 #C9384F}
+.me svg{width:66px;height:82px;filter:drop-shadow(0 3px 2px rgba(0,0,0,.18))}
+.me span{color:var(--pri2);font-size:12px;font-weight:800}
+/* 單元：果凍膠囊 */
+.row{padding:6px 2px 12px}
+.chip{background:linear-gradient(180deg,#fff,#FFF0D9);color:#5A4636;font-weight:700;box-shadow:0 4px 0 var(--edge),inset 0 2px 0 var(--hi)}
+@media (prefers-color-scheme:dark){.chip{background:linear-gradient(180deg,#463C55,var(--chip));color:var(--ink)}}
+.chip:active{transform:translateY(4px);box-shadow:0 0 0 var(--edge)}
+.chip.on{background:linear-gradient(180deg,#FFA195,var(--pri) 55%,var(--pri2));color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.2);box-shadow:0 4px 0 #B8322A,0 8px 12px -6px rgba(184,50,42,.6),inset 0 2px 0 rgba(255,255,255,.5)}
+/* 練習模式：一顆顆糖果磚 */
+#modes{display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:calc((100% - 27px)/4.35);gap:9px;padding:8px 2px 12px;overflow-x:auto;overflow-y:visible;flex-wrap:nowrap;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+#modes .tab{scroll-snap-align:start}
+#modes .tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:62px;padding:5px 2px 6px;border:0;border-radius:18px;white-space:normal;line-height:1.15;font-size:12.5px;font-weight:700;
+ background:linear-gradient(180deg,#fff,color-mix(in srgb,var(--card) 80%,#FFE3D6));box-shadow:0 4px 0 var(--edge),0 8px 12px -8px rgba(200,80,60,.4),inset 0 2px 0 var(--hi)}
+@media (prefers-color-scheme:dark){#modes .tab{background:linear-gradient(180deg,#3A3449,var(--card))}}
+#modes .tab:active{transform:translateY(4px);box-shadow:0 0 0 var(--edge),inset 0 2px 0 var(--hi)}
+#modes .tab .mi{font-size:23px;line-height:1.1;filter:drop-shadow(0 2px 1px rgba(0,0,0,.18))}
+#modes .tab .ml{text-align:center;word-break:keep-all}
+#modes .tab .mst{position:absolute;top:-6px;right:-3px;font-size:9px;letter-spacing:-2px;background:#fff;border-radius:999px;padding:1px 5px 1px 3px;box-shadow:0 2px 0 var(--edge)}
+@media (prefers-color-scheme:dark){#modes .tab .mst{background:#4A4060}}
+#modes .tab.on{color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.25);background:radial-gradient(60% 40% at 30% 15%,rgba(255,255,255,.5),transparent 70%),linear-gradient(180deg,#3FD0C8,var(--sec) 55%,var(--sec2));box-shadow:0 4px 0 #0A5E5B,0 10px 14px -6px rgba(10,94,91,.55),inset 0 2px 0 rgba(255,255,255,.45)}
+/* 發音速度 */
+#set .tab{border:0;background:linear-gradient(180deg,#fff,var(--card));box-shadow:0 3px 0 var(--edge),inset 0 0 0 2px var(--line)}
+#set .tab.on{background:linear-gradient(180deg,#E3FFFB,#BDF0EA);color:var(--sec2);box-shadow:0 3px 0 #4BB5AE,inset 0 0 0 2px var(--sec)}
+@media (prefers-color-scheme:dark){#set .tab.on{background:linear-gradient(180deg,#24504E,#1B3B3A);color:#7EE6E0}}
+#set .tab:active{transform:translateY(3px);box-shadow:none}
+/* 練習區 */
+#stage{border:0;border-radius:30px;padding:18px 16px 20px;background:linear-gradient(180deg,#fff,var(--card) 30%);box-shadow:0 7px 0 var(--edge),var(--sh),inset 0 2px 0 var(--hi)}
+@media (prefers-color-scheme:dark){#stage{background:linear-gradient(180deg,#332E42,var(--card) 30%)}}
+.grid,.grid3,.col{gap:12px}
+.wcard,.opt,.sent,.idc{border:0;background:linear-gradient(180deg,#fff,var(--bg));box-shadow:0 5px 0 var(--edge),0 10px 14px -10px rgba(200,80,60,.45),inset 0 2px 0 var(--hi),inset 0 0 0 2px var(--line)}
+@media (prefers-color-scheme:dark){.wcard,.opt,.sent,.idc{background:linear-gradient(180deg,#3A3449,#2F2A3D)}}
+.wcard,.opt{border-radius:22px}
+.wcard:active,.opt:active,.sent:active{transform:translateY(5px);box-shadow:0 0 0 var(--edge),inset 0 2px 0 var(--hi),inset 0 0 0 2px var(--line)}
+.em{filter:drop-shadow(0 4px 3px rgba(0,0,0,.2))}
+.sw{border:0;position:relative;box-shadow:inset -6px -8px 12px rgba(0,0,0,.28),inset 5px 6px 10px rgba(255,255,255,.55),0 5px 6px -2px rgba(0,0,0,.25)}
+.sw::after{content:"";position:absolute;left:22%;top:16%;width:30%;height:22%;border-radius:50%;background:rgba(255,255,255,.75);transform:rotate(-30deg)}
+.en{font-weight:900}
+.opt.good,.tile.good{background:linear-gradient(180deg,#7BE3A2,var(--ok));box-shadow:0 5px 0 #1D7E45,inset 0 2px 0 rgba(255,255,255,.5);animation:yay .5s var(--spring)}
+.opt.good .zh,.opt.good .kk{color:#fff}
+@keyframes yay{40%{transform:scale(1.08) translateY(-4px)}}
+.bad{box-shadow:0 5px 0 #C03A30,inset 0 0 0 3px var(--pri)!important}
+.say{background:radial-gradient(60% 50% at 30% 15%,rgba(255,255,255,.45),transparent 70%),linear-gradient(180deg,#45D3CB,var(--sec) 55%,var(--sec2));text-shadow:0 1px 0 rgba(0,0,0,.25);box-shadow:0 5px 0 #0A5E5B,0 10px 14px -6px rgba(10,94,91,.5),inset 0 2px 0 rgba(255,255,255,.45)}
+.say:active{transform:translateY(5px);box-shadow:0 0 0 #0A5E5B}
+.go{background:radial-gradient(60% 50% at 30% 15%,rgba(255,255,255,.45),transparent 70%),linear-gradient(180deg,#FF9A8D,var(--pri) 55%,var(--pri2));text-shadow:0 1px 0 rgba(0,0,0,.2);box-shadow:0 5px 0 #B8322A,0 10px 16px -6px rgba(184,50,42,.55),inset 0 2px 0 rgba(255,255,255,.5)}
+.go:active{transform:translateY(5px);box-shadow:0 0 0 #B8322A}
+.prog{font-weight:700}
+.lab{display:inline-block;background:color-mix(in srgb,var(--sec) 14%,transparent);border-radius:999px;padding:3px 12px}
+.slot{border-bottom:0;border-radius:12px;background:var(--bg);box-shadow:inset 0 3px 5px rgba(0,0,0,.12),0 0 0 2px var(--line)}
+.slot.gap{background:none;box-shadow:none}
+.tile{background:linear-gradient(180deg,#FFF3C4,var(--sun));color:#4A3300;box-shadow:0 4px 0 #D99A00,inset 0 2px 0 rgba(255,255,255,.65)}
+.tile:active{transform:translateY(4px);box-shadow:0 0 0 #D99A00}
+.mc{border:0;border-radius:18px;background:radial-gradient(60% 40% at 30% 15%,rgba(255,255,255,.4),transparent 70%),linear-gradient(180deg,#B896F0,var(--grape));box-shadow:0 4px 0 #5E3AA0,inset 0 2px 0 rgba(255,255,255,.4)}
+.mc:active{transform:translateY(4px);box-shadow:0 0 0 #5E3AA0}
+.mc.up{background:linear-gradient(180deg,#fff,var(--bg));box-shadow:0 4px 0 var(--edge),inset 0 0 0 2px var(--line);animation:flip .35s var(--spring)}
+@media (prefers-color-scheme:dark){.mc.up{background:linear-gradient(180deg,#3A3449,#2F2A3D)}}
+@keyframes flip{0%{transform:rotateY(90deg)}100%{transform:none}}
+.ntag{background:#fff;color:#2b2a33;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+/* 結算：星星彈出＋彩帶 */
+.end .stars{font-size:58px;display:flex;justify-content:center;gap:4px;line-height:1.1}
+.end .stars .s{display:inline-block;filter:grayscale(1) opacity(.35);animation:starin .55s var(--spring) backwards}
+.end .stars .s.on{filter:drop-shadow(0 5px 4px rgba(180,120,0,.45))}
+.end .stars .s:nth-child(2){transform:translateY(-10px) scale(1.15);animation-name:starin2}
+@keyframes starin{0%{transform:scale(0) rotate(-120deg)}70%{transform:scale(1.35) rotate(10deg)}}
+@keyframes starin2{0%{transform:translateY(-10px) scale(0) rotate(-120deg)}70%{transform:translateY(-10px) scale(1.5)}100%{transform:translateY(-10px) scale(1.15)}}
+.end>.en{font-size:24px;margin-top:6px}
+.score{background:linear-gradient(180deg,#FF8E7A,#F0508A);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(200,56,79,.25))}
+.gift{border:0;background:linear-gradient(180deg,#FFF6D6,#FFE49A);color:#4A3300;box-shadow:0 6px 0 #E0A21C,0 14px 20px -8px rgba(180,120,0,.5),inset 0 2px 0 rgba(255,255,255,.7);animation:pop .6s .4s backwards}
+.gift .zh{color:#7A5A1A}.gtitle{color:#C2410C}
+.gav svg{filter:drop-shadow(0 6px 4px rgba(0,0,0,.2))}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:3px;animation:fall linear forwards;box-shadow:inset 0 -2px 0 rgba(0,0,0,.15),inset 0 2px 0 rgba(255,255,255,.45)}
+.confetti i:nth-child(3n){border-radius:50%;width:11px;height:11px}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+/* 衣櫃 */
+#ward{-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.wbox{border-radius:30px 30px 0 0;background:linear-gradient(180deg,var(--bg2),var(--bg) 300px);box-shadow:0 -12px 30px rgba(0,0,0,.25);animation:up .35s var(--spring)}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.wx{box-shadow:0 3px 0 var(--edge),inset 0 2px 0 var(--hi)}
+.wbig{margin:6px auto 4px;max-width:260px;border-radius:28px;padding:8px 0 0;background:radial-gradient(60% 18% at 50% 88%,#9BE3A6,#4DBB6B 70%,transparent 72%),radial-gradient(80% 60% at 50% 0%,rgba(255,255,255,.9),transparent 70%),linear-gradient(180deg,#CDEBFF,#E9F7FF);box-shadow:0 6px 0 var(--edge),inset 0 2px 0 var(--hi)}
+@media (prefers-color-scheme:dark){.wbig{background:radial-gradient(60% 18% at 50% 88%,#3E8A55,#2A6B3E 70%,transparent 72%),linear-gradient(180deg,#26406A,#1B2D4D)}}
+.wbig svg{filter:drop-shadow(0 6px 4px rgba(0,0,0,.2))}
+.wsex .tab{border:0;box-shadow:0 3px 0 var(--edge),inset 0 0 0 2px var(--line)}
+.wsex .tab.on{background:linear-gradient(180deg,#E3FFFB,#BDF0EA);color:var(--sec2);box-shadow:0 3px 0 #4BB5AE,inset 0 0 0 2px var(--sec)}
+@media (prefers-color-scheme:dark){.wsex .tab.on{background:linear-gradient(180deg,#24504E,#1B3B3A);color:#7EE6E0}}
+.wnm input{border:0;box-shadow:inset 0 3px 5px rgba(0,0,0,.1),0 0 0 2px var(--line);font-family:var(--font);font-weight:800}
+.wit{border:0;border-radius:18px;background:linear-gradient(180deg,#fff,var(--card));box-shadow:0 4px 0 var(--edge),inset 0 2px 0 var(--hi),inset 0 0 0 2px var(--line)}
+@media (prefers-color-scheme:dark){.wit{background:linear-gradient(180deg,#3A3449,var(--card))}}
+.wit:active{transform:translateY(4px);box-shadow:0 0 0 var(--edge)}
+.wit.on{background:linear-gradient(180deg,#E3FFFB,#C6F2EC);box-shadow:0 4px 0 #4BB5AE,inset 0 0 0 3px var(--sec)}
+@media (prefers-color-scheme:dark){.wit.on{background:linear-gradient(180deg,#24504E,#1B3B3A)}}
+.wit.lock{background:var(--chip);box-shadow:0 3px 0 var(--edge)}
+.dlv i{height:10px;box-shadow:inset 0 2px 2px rgba(0,0,0,.15)}
+.dlv i.on{background:linear-gradient(180deg,#FFB08A,#FF7043);box-shadow:0 2px 0 #C24A22}
+.note{opacity:.9}
+@media (prefers-reduced-motion:reduce){.end .stars .s:nth-child(2){transform:none}}
+</style>
 <section id="stage"></section>
-<p class="note">點任何單字或 🔊 都能聽發音。聽不到聲音時，請把手機靜音鍵關掉、音量調大，再點一次 🔊。<br>版本 v14</p>
+<p class="note">點任何單字或 🔊 都能聽發音。聽不到聲音時，請把手機靜音鍵關掉、音量調大，再點一次 🔊。<br>版本 v15</p>
 </main>
 <script>
 const U=[
@@ -165,7 +279,8 @@ function load(k){try{return +localStorage.getItem("ww1:"+k)||0}catch(e){return 0
 function save(k,v){try{if(v>load(k))localStorage.setItem("ww1:"+k,v)}catch(e){}}
 function nav(){
  $("units").innerHTML=U.map((x,i)=>`<button class="chip ${i==u?"on":""}" data-u="${i}">${x.n}・${x.t}</button>`).join("");
- $("modes").innerHTML=M.map(x=>{const st=load(key(x[0]));return `<button class="tab ${x[0]==m?"on":""}" data-m="${x[0]}">${x[1]}${st?" "+"⭐".repeat(st):""}</button>`}).join("");
+ $("modes").innerHTML=M.map(x=>{const st=load(key(x[0])),i=x[1].indexOf(" ");return `<button class="tab ${x[0]==m?"on":""}" data-m="${x[0]}"><span class="mi">${x[1].slice(0,i)}</span><span class="ml">${x[1].slice(i+1)}</span>${st?`<span class="mst">${"⭐".repeat(st)}</span>`:""}</button>`}).join("");
+ {const r=$("modes"),o=r.querySelector(".on");if(o){const d=o.getBoundingClientRect().left-r.getBoundingClientRect().left;if(d<0||d+o.offsetWidth>r.clientWidth)r.scrollLeft+=d-8}}
 }
 $("units").onclick=e=>{const b=e.target.closest("[data-u]");if(b){u=+b.dataset.u;start()}};
 $("modes").onclick=e=>{const b=e.target.closest("[data-m]");if(b){m=b.dataset.m;start()}};
@@ -271,10 +386,15 @@ function done(rev){
  $("msg").textContent=(first?"答對了！🎉":"完成了 👍")+(rev?" "+rev:"");
  setTimeout(()=>{qi++;ask()},rev?1700:1100);
 }
+// 結算畫面：三顆星（沒拿到的是灰色）一顆一顆跳出來；過關（≥ 2 星）撒彩帶
+function ST(n){let h="";for(let i=0;i<3;i++)h+=`<span class="${i<n?"s on":"s"}" style="animation-delay:${.15+i*.22}s">⭐</span>`;return h}
+function celebrate(st){if(st<2)return;document.querySelectorAll(".confetti").forEach(x=>x.remove());const b=document.createElement("div");b.className="confetti";b.setAttribute("aria-hidden","true");const cs=["#ff6b5e","#ffd21f","#16a3a0","#8e5bd8","#ff8fc0","#4f8ef7"];
+ for(let i=0;i<54;i++){const c=document.createElement("i");c.style.left=Math.random()*100+"%";c.style.background=cs[i%cs.length];c.style.animationDelay=Math.random()*.6+"s";c.style.animationDuration=1.6+Math.random()*1.4+"s";b.appendChild(c)}
+ document.body.appendChild(b);setTimeout(()=>b.remove(),3600)}
 function endM(st,txt){
  clearInterval(tmr);save(key(m),st);nav();
- stage.innerHTML=`<div class="end"><div class="stars">${"⭐".repeat(st)}</div><div class="en">${st==3?"太棒了"+NN()+"！":st==2?"很不錯"+NN()+"！再挑戰一次":"加油"+NN()+"！多練習幾次"}</div><div class="zh">${txt}</div><button class="go" id="again">再玩一次</button>${window.AV?AV.gift(st):""}</div>`;
- $("again").onclick=start;
+ stage.innerHTML=`<div class="end"><div class="stars">${ST(st)}</div><div class="en">${st==3?"太棒了"+NN()+"！":st==2?"很不錯"+NN()+"！再挑戰一次":"加油"+NN()+"！多練習幾次"}</div><div class="zh">${txt}</div><button class="go" id="again">再玩一次</button>${window.AV?AV.gift(st):""}</div>`;
+ $("again").onclick=start;celebrate(st);
 }
 const NAMES=["Amy","Ben","Tom","Lily","Sam","Kate"],NN=()=>window.AV&&AV.name()?"，"+AV.esc(AV.name()):"",MYN=()=>{const n=window.AV?AV.name():"";return /^[A-Za-z][A-Za-z .\-]{0,11}$/.test(n)?n.replace(/\s+/g," "):""};
 function buildQA(){
@@ -316,8 +436,8 @@ function end(){
  if(m=="test")return endT();
  const r=score/qs.length,st=r>=.99?3:r>=.6?2:1;
  save(key(m),st);nav();
- stage.innerHTML=`<div class="end"><div class="stars">${"⭐".repeat(st)}</div><div class="en">${st==3?"太棒了"+NN()+"！全部答對":st==2?"很不錯"+NN()+"！再挑戰一次":"加油"+NN()+"！多練習幾次"}</div><div class="zh">一次就答對 ${score} / ${qs.length} 題</div><button class="go" id="again">再玩一次</button>${window.AV?AV.gift(st):""}</div>`;
- $("again").onclick=start;
+ stage.innerHTML=`<div class="end"><div class="stars">${ST(st)}</div><div class="en">${st==3?"太棒了"+NN()+"！全部答對":st==2?"很不錯"+NN()+"！再挑戰一次":"加油"+NN()+"！多練習幾次"}</div><div class="zh">一次就答對 ${score} / ${qs.length} 題</div><button class="go" id="again">再玩一次</button>${window.AV?AV.gift(st):""}</div>`;
+ $("again").onclick=start;celebrate(st);
 }
 const X=[
 {cz:[["What's your ___?","name",["old","color"]],["My ___ is Amy.","name",["old","this"]]],qa:[["What's your name?","My name is Amy."]]},
@@ -396,8 +516,8 @@ function askT(q){
 function endT(){
  const pts=Math.round(score/qs.length*100),st=pts>=90?3:pts>=60?2:1;
  save(key(m),st);nav();
- stage.innerHTML=`<div class="end"><div class="stars">${"⭐".repeat(st)}</div><div class="score">${pts} 分</div><div class="zh">${NN()?AV.esc(AV.name())+"・":""}${U[u].n}・答對 ${score} / ${qs.length} 題</div><button class="go" id="again">再考一次</button>${window.AV?AV.gift(st):""}</div>`+(wrong.length?`<div class="sec">📌 要再複習的題目</div>`+wrong.map(r=>`<div class="sent">${r}</div>`).join(""):"");
- $("again").onclick=start;
+ stage.innerHTML=`<div class="end"><div class="stars">${ST(st)}</div><div class="score">${pts} 分</div><div class="zh">${NN()?AV.esc(AV.name())+"・":""}${U[u].n}・答對 ${score} / ${qs.length} 題</div><button class="go" id="again">再考一次</button>${window.AV?AV.gift(st):""}</div>`+(wrong.length?`<div class="sec">📌 要再複習的題目</div>`+wrong.map(r=>`<div class="sent">${r}</div>`).join(""):"");
+ $("again").onclick=start;celebrate(st);
 }
 start();
 if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!rl){rl=true;location.reload()}});window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update()})}).catch(()=>{}))}

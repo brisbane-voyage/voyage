@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>數學大冒險</title>
 <meta name="description" content="國小二到六年級數學闖關遊戲，依 108 課綱分成五個世界，題目數字隨機。">
-<meta name="theme-color" content="#1E6FD9">
+<meta name="theme-color" content="#FFB23E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -16,6 +16,19 @@
 <link rel="stylesheet" href="css/math.css">
 </head>
 <body>
+<!-- 題目圖片的立體光影（積木、錢幣、圓點） -->
+<svg id="fig-defs" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<linearGradient id="gB100" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE3A8"/><stop offset=".55" stop-color="#FFC970"/><stop offset="1" stop-color="#F0A53A"/></linearGradient>
+<linearGradient id="gB10" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C4E8FF"/><stop offset=".55" stop-color="#7CC8FF"/><stop offset="1" stop-color="#4499DD"/></linearGradient>
+<linearGradient id="gB1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D2F6DD"/><stop offset=".55" stop-color="#8EE0A8"/><stop offset="1" stop-color="#4DB676"/></linearGradient>
+<linearGradient id="gBill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD0D0"/><stop offset=".5" stop-color="#F4A6A6"/><stop offset="1" stop-color="#DD7E80"/></linearGradient>
+<linearGradient id="gB1000" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D3E6FB"/><stop offset=".5" stop-color="#9CC3F0"/><stop offset="1" stop-color="#6C9BD8"/></linearGradient>
+<radialGradient id="gC50" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#FFF4C2"/><stop offset=".45" stop-color="#F5C542"/><stop offset="1" stop-color="#C79410"/></radialGradient>
+<radialGradient id="gC10" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#D5DCE6"/><stop offset="1" stop-color="#9AA5B6"/></radialGradient>
+<radialGradient id="gC1" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#F8D2AE"/><stop offset=".45" stop-color="#E2A36B"/><stop offset="1" stop-color="#B0723A"/></radialGradient>
+<radialGradient id="gDot" cx=".36" cy=".3" r=".75"><stop offset="0" stop-color="#FFB3C0"/><stop offset=".45" stop-color="#F0506E"/><stop offset="1" stop-color="#C02A48"/></radialGradient>
+<linearGradient id="gTag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFEBB8"/><stop offset="1" stop-color="#F7C65A"/></linearGradient>
+</defs></svg>
 <main id="app" class="app"></main>
 <noscript>請開啟 JavaScript 才能玩。</noscript>
 <script src="js/gen.js"></script>
