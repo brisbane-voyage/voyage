@@ -21,12 +21,25 @@ const dress=(c,w=20,x="")=>`<path d="M38 62 Q50 58 62 62 L${50+w} 103 Q50 108 ${
 const legs=(p,s)=>`<rect x="41" y="88" width="7" height="16" rx="3" fill="${p}"/><rect x="52" y="88" width="7" height="16" rx="3" fill="${p}"/><ellipse cx="44" cy="105" rx="6" ry="3.5" fill="${s}"/><ellipse cx="56" cy="105" rx="6" ry="3.5" fill="${s}"/>`;
 const shoes=s=>`<ellipse cx="44" cy="105" rx="6" ry="3.5" fill="${s}"/><ellipse cx="56" cy="105" rx="6" ry="3.5" fill="${s}"/>`;
 const arms=c=>`<path d="M38 66 L30 84" stroke="${c}" stroke-width="7" stroke-linecap="round"/><path d="M62 66 L70 84" stroke="${c}" stroke-width="7" stroke-linecap="round"/><circle cx="29.5" cy="87" r="4" fill="${SK}"/><circle cx="70.5" cy="87" r="4" fill="${SK}"/>`;
+// 立體黏土光影：純色 fill 換成「左上亮、右下暗」的同色放射漸層（漸層放在頁面上的 #clay-defs，只定義一次）
+const CLAY={};let cdefs=null;const NS="http://www.w3.org/2000/svg";
+const hx=c=>{c=c.slice(1).toLowerCase();return c.length==3?c.split("").map(x=>x+x).join(""):c};
+const mix=(h,t,k)=>"#"+[0,2,4].map(i=>{const a=parseInt(h.substr(i,2),16),b=parseInt(t.substr(i,2),16);return Math.round(a+(b-a)*k).toString(16).padStart(2,"0")}).join("");
+function grad(c){const h=hx(c),id="cl"+h;
+ if(!CLAY[id]&&typeof document!="undefined"&&(document.body||document.documentElement)){
+  if(!cdefs){const sv=document.createElementNS(NS,"svg");sv.setAttribute("id","clay-defs");sv.setAttribute("aria-hidden","true");sv.setAttribute("style","position:absolute;width:0;height:0;overflow:hidden");cdefs=document.createElementNS(NS,"defs");sv.appendChild(cdefs);(document.body||document.documentElement).appendChild(sv)}
+  const white=h=="ffffff",g=document.createElementNS(NS,"radialGradient");
+  [["id",id],["cx",".4"],["cy",".34"],["r",".78"],["fx",".32"],["fy",".24"]].forEach(a=>g.setAttribute(a[0],a[1]));
+  [[0,white?"#ffffff":mix(h,"ffffff",.5)],[.5,"#"+h],[1,white?"#d6dfec":mix(h,"000000",.3)]].forEach(([o,col])=>{const s=document.createElementNS(NS,"stop");s.setAttribute("offset",o);s.setAttribute("stop-color",col);g.appendChild(s)});
+  cdefs.appendChild(g);CLAY[id]=1}
+ return `url(#${id})`}
+const clay=s=>s.replace(/fill="(#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6})"/g,(m,c)=>`fill="${grad(c)}"`);
 // 噴火龍（原創）：12 套衣服收集完後解鎖（Lv.0 龍蛋），之後每過一關升一級，最高 Lv.12
 const DN=["龍蛋","破殼寶寶","小火龍","尾巴火焰","長出小角","長高了","長出翅膀","噴出火焰","翡翠龍","冰晶龍","黃金龍","紫晶龍","黑焰龍王"],DMAX=12;
 const flame=(x,y,r,c1,c2,o)=>`<path d="M${x} ${y+r} C${x-r*1.1} ${y+r*.8} ${x-r*.9} ${y-r*.3} ${x-r*.35} ${y-r*.7} C${x-r*.4} ${y-r*1.2} ${x-r*.1} ${y-r*1.6} ${x+r*.1} ${y-r*2} C${x+r*.3} ${y-r*1.3} ${x+r*.9} ${y-r*1} ${x+r*.8} ${y-r*.2} C${x+r*1.1} ${y+r*.3} ${x+r*.7} ${y+r} ${x} ${y+r}Z" fill="${c2}" stroke="${o||"none"}" stroke-width="1"/><path d="M${x} ${y+r*.8} C${x-r*.6} ${y+r*.6} ${x-r*.5} ${y} ${x-r*.15} ${y-r*.4} C${x} ${y-r*.8} ${x+r*.1} ${y-r*1} ${x+r*.15} ${y-r*1.2} C${x+r*.5} ${y-r*.5} ${x+r*.55} ${y+r*.2} ${x} ${y+r*.8}Z" fill="${c1}"/>`;
 function dragon(L,part){
  L=Math.max(0,Math.min(DMAX,L|0));
- const SV=x=>`<svg viewBox="0 -10 100 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${x}</svg>`;
+ const SV=x=>`<svg viewBox="0 -10 100 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${clay(x)}</svg>`;
  if(L==0)return SV(`<defs><radialGradient id="dgegg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fffdf7"/><stop offset="1" stop-color="#f3d9b0"/></radialGradient></defs><ellipse cx="50" cy="108" rx="24" ry="4" fill="#000" opacity=".15"/><path d="M50 44 C66 44 75 66 75 82 C75 98 64 107 50 107 C36 107 25 98 25 82 C25 66 34 44 50 44Z" fill="url(#dgegg)" stroke="#8a5a2b" stroke-width="1.8"/><path d="M33 70 L40 66 L44 72 L50 67 L56 73 L61 67 L67 71" stroke="#e8453c" stroke-width="4" fill="none" stroke-linejoin="round"/><path d="M30 88 L38 84 L44 90 L50 85 L56 91 L62 85 L70 89" stroke="#e8453c" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M57 50 L54 57 L58 60" stroke="#8a5a2b" stroke-width="1.4" fill="none"/><ellipse cx="40" cy="58" rx="4" ry="7" fill="#fff" opacity=".7" transform="rotate(25 40 58)"/>${star(78,52,4,"#ffd21f")}${star(22,66,3,"#ffd21f")}`);
  const dark=L>=12,id=dark?"k":L==11?"p":L==10?"y":L==9?"i":L==8?"g":"r";
  const T={
@@ -101,7 +114,7 @@ function weapon(i){
 }
 const WR=[18,15,0,8,14,10,12,15,15,10,0,12];
 const wpn=(i,l)=>`<g transform="${l?"translate(29.5 87) scale(-1 1)":"translate(70.5 87)"} rotate(${WR[i]})">${weapon(i)}</g>`;
-const wicon=i=>`<svg viewBox="-24 -66 48 78" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${weapon(i)}</svg>`;
+const wicon=i=>`<svg viewBox="-24 -66 48 78" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${clay(weapon(i))}</svg>`;
 function avatar(g,o,lv,w,wl){
  if(o=="dragon")return dragon(lv==null?(st().d||0):lv);
  const girl=g=="g",H=HAIR[girl?"g":"b"];
@@ -166,7 +179,8 @@ function avatar(g,o,lv,w,wl){
  const fringe=!hair?"":girl?`<path d="M25 42 Q23 14 50 14 Q77 14 75 42 Q72 27 62 25 Q56 31 50 26 Q44 31 38 25 Q28 27 25 42Z" fill="${H}"/>`:`<path d="M25 41 Q24 15 50 15 Q76 15 75 41 Q70 29 60 28 Q56 33 48 30 Q40 33 35 29 Q29 32 25 41Z" fill="${H}"/>`;
  const pigs=pig&&hair?`<circle cx="23" cy="46" r="8" fill="${H}"/><circle cx="77" cy="46" r="8" fill="${H}"/><path d="M26 35 L21 31 L21 39Z M26 35 L31 31 L31 39Z M74 35 L69 31 L69 39Z M74 35 L79 31 L79 39Z" fill="${bow}"/>`:"";
  if(w!=null&&w>=0)prop=wpn(w,wl);
- return `<svg viewBox="0 -10 100 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${back}${hairBack}${lower}${body}${arm}${pigs}${head}${under}${face}${fringe}${over}${top}${prop}</svg>`;
+ const sh=wl?"":`<ellipse cx="50" cy="107" rx="22" ry="3.6" fill="#000" opacity=".13"/>`;   // 腳下的影子（騎龍時不畫）
+ return `<svg viewBox="0 -10 100 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${sh}${clay(back+hairBack+lower+body+arm+pigs+head+under+face+fringe+over+top+prop)}</svg>`;
 }
 const KEY="ww1:av";
 function st(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}s=s||{};s.g=s.g||null;s.o=s.o||"casual";s.got=s.got||["casual"];s.pass=s.pass||0;if(s.d==null||isNaN(s.d))s.d=-1;if(s.o=="dragon"){s.o="casual";s.m=true}s.m=!!s.m&&s.d>=0;s.w=s.w|0;if(s.wo==null||s.wo>=s.w)s.wo=s.w-1;return s}
