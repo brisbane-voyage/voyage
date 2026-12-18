@@ -12,6 +12,8 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <script src="avatar.js"></script>
+<script src="mons-art.js"></script>
+<script src="sprites.js"></script>
 <title>三上英語練習小幫手</title>
 <meta name="claude:search" content="國小三年級上學期英語練習 App，搭配康軒 Wonder World 1 的單字與句型（非官方）。孩子可以選單元，用單字卡聽發音，玩聽音選圖、拼字、句子排排看和字母大小寫配對，答對拿星星。手機直式、色彩活潑的兒童學習小遊戲。">
 <style>
@@ -39,6 +41,7 @@ header p{margin:0 0 10px;color:var(--mute);font-size:13px}
 <header>
 <div class="hrow"><div><h1>🌟 三上英語練習小幫手</h1>
 <p>搭配康軒 Wonder World 1 的單字與句型・非官方練習</p></div><button id="me" class="me" aria-label="我的角色"></button></div>
+<div id="spbar" class="spbar"></div>
 <div class="row" id="units"></div>
 <div class="row" id="modes"></div>
 <div class="row" id="set" style="align-items:center"></div>
@@ -236,8 +239,66 @@ header p{color:rgba(255,255,255,.92);font-weight:600;font-size:12.5px}
 .note{opacity:.9}
 @media (prefers-reduced-motion:reduce){.end .stars .s:nth-child(2){transform:none}}
 </style>
+<style>
+/* ===== 字母精靈圖鑑（2026-12）：野生精靈、抓抓球、圖鑑 ===== */
+.dmon{display:inline-block;line-height:0}.dmon svg{width:100%;height:auto;display:block}
+.dmon.sil svg{filter:brightness(0);opacity:.2}.dmon.gray svg{filter:grayscale(1);opacity:.55}
+.spbar{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.spdex{flex:1;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:20px;font-weight:800;font-size:15px;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.25);background:radial-gradient(60% 50% at 25% 15%,rgba(255,255,255,.4),transparent 70%),linear-gradient(180deg,#B896F0,var(--grape));box-shadow:0 4px 0 #5E3AA0,0 8px 12px -6px rgba(94,58,160,.5),inset 0 2px 0 rgba(255,255,255,.4);transition:transform .2s var(--spring),box-shadow .2s}
+.spdex:active{transform:translateY(4px);box-shadow:0 0 0 #5E3AA0}
+.spdex .dmon{width:40px}.spdex .ico{font-size:24px;line-height:1}
+.spinfo{flex:none;font-size:12.5px;font-weight:700;line-height:1.45;color:var(--mute);text-align:right}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translateX(-50%);z-index:90;background:linear-gradient(180deg,#FFF3C9,#FFD866);color:#3A2400;font-weight:900;padding:10px 18px;border-radius:999px;box-shadow:0 5px 0 #E0A21C,0 12px 20px -8px rgba(0,0,0,.35);animation:toast 2.6s var(--spring) forwards;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+@keyframes toast{0%{transform:translate(-50%,-40px);opacity:0}12%{transform:translate(-50%,0);opacity:1}85%{opacity:1}100%{opacity:0}}
+.wildsp{display:flex;align-items:center;gap:10px;margin:-4px 0 10px;padding:6px 12px 6px 6px;border-radius:20px;background:linear-gradient(160deg,#F1EAFF,#FFF6FB);box-shadow:0 4px 0 var(--edge),inset 0 2px 0 var(--hi)}
+@media (prefers-color-scheme:dark){.wildsp{background:linear-gradient(160deg,#3A3060,#2F2A3D)}}
+.wildsp .dmon{width:56px;flex:none;animation:bob 1.8s ease-in-out infinite}
+.wildsp .dmon.hit{animation:hit .45s}
+.wildsp.tired .dmon{animation:dizzy 1.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@keyframes hit{20%{transform:translateX(-8px) rotate(-6deg);filter:brightness(1.6)}50%{transform:translateX(8px) rotate(5deg)}80%{transform:translateX(-4px)}}
+@keyframes dizzy{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+.winfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;text-align:left}
+.winfo b{font-size:15px}.winfo b small,.winfo>small{font-size:12px;color:var(--mute);font-weight:600}
+.wpips{display:flex;gap:4px}.wpips i{flex:1;height:10px;border-radius:6px;background:var(--line);box-shadow:inset 0 2px 3px rgba(0,0,0,.12)}
+.wpips i.on{background:linear-gradient(180deg,#D6B8FF,#8E5BD8);box-shadow:inset 0 2px 0 rgba(255,255,255,.5)}
+.catch{position:relative;margin:16px auto 0;max-width:320px;padding:12px;border-radius:24px;background:radial-gradient(70% 40% at 50% 92%,#9BE3A6,#4DBB6B 70%,transparent 72%),linear-gradient(180deg,#E8DEFF,#FFF4FA);box-shadow:0 5px 0 var(--edge),inset 0 2px 0 var(--hi);color:#2b2a33;animation:pop .5s .3s backwards}
+@media (prefers-color-scheme:dark){.catch{background:radial-gradient(70% 40% at 50% 92%,#3E8A55,#2A6B3E 70%,transparent 72%),linear-gradient(180deg,#3A3060,#2A2440);color:var(--ink)}}
+.catch .dmon{width:120px;transition:transform .5s,opacity .5s}
+.catch.run{display:flex;align-items:center;gap:8px;text-align:left;background:var(--chip)}.catch.run .dmon{width:70px;opacity:.75}
+.catch p{margin:6px 0;font-weight:700}
+.catch .dmon.inball{transform:scale(.1) translateY(120px);opacity:0}
+.catch .dmon.pop{animation:pop .5s}
+.balls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.ballbtn{padding:11px 18px;border-radius:999px;font-weight:900;font-size:17px;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.25);background:linear-gradient(180deg,#7FE8DA,#2EC4B6 55%,#139488);box-shadow:0 5px 0 #0B5F58,0 10px 14px -6px rgba(10,95,88,.5),inset 0 2px 0 rgba(255,255,255,.45);transition:transform .2s var(--spring),box-shadow .2s}
+.ballbtn:active{transform:translateY(5px);box-shadow:0 0 0 #0B5F58}
+.ballbtn small{font-size:12px;opacity:.9}
+.ballbtn.super{color:#3A2400;text-shadow:none;background:linear-gradient(180deg,#FFF3B0,#FFC93C 55%,#E79A00);box-shadow:0 5px 0 #A86E00,inset 0 2px 0 rgba(255,255,255,.6)}
+.pball{position:absolute;left:50%;top:30%;width:46px;height:46px;margin-left:-23px;border-radius:50%;z-index:3;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.9) 0 9%,transparent 24%),radial-gradient(circle at 50% 60%,#9BF5E6,#2EC4B6 60%,#138A80);box-shadow:0 6px 8px rgba(0,0,0,.3),inset 0 -5px 7px rgba(0,0,0,.18);animation:throw .5s ease-out,wobble .45s .55s 3 ease-in-out}
+.pball::after{content:"★";position:absolute;inset:0;display:grid;place-items:center;font-size:24px;line-height:1;color:#FFE066;text-shadow:0 2px 0 #C99400}
+.pball.super{background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.9) 0 9%,transparent 24%),radial-gradient(circle at 50% 60%,#FFF3B0,#FFC93C 60%,#D98E00)}
+.pball.super::after{color:#fff;text-shadow:0 2px 0 #B87A00}
+.pball.done{box-shadow:0 0 0 4px #fff,0 0 22px 8px #7CFF9A}
+@keyframes throw{from{transform:translate(-90px,120px) scale(.5) rotate(-300deg)}}
+@keyframes wobble{25%{transform:rotate(-22deg)}75%{transform:rotate(22deg)}}
+.evo{margin:14px auto 0;max-width:320px;padding:12px;border-radius:24px;background:radial-gradient(80% 60% at 50% 40%,#FFF7C2,#FFE08A 60%,#FFC94A);color:#3A2400;box-shadow:0 5px 0 #E0A21C,inset 0 2px 0 rgba(255,255,255,.7);animation:pop .6s .6s backwards}
+.evrow{display:flex;align-items:center;justify-content:center;gap:4px}.evrow svg{width:96px;height:auto}.evfrom svg{width:70px;opacity:.65}
+.evto{animation:glow 1.4s ease-in-out infinite}@keyframes glow{50%{filter:drop-shadow(0 0 12px #fff)}}.evarr{font-size:28px}
+#sdex{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:50;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}
+.scard{position:relative;display:flex;flex-direction:column;align-items:center;padding:4px 2px 8px;border-radius:18px;font-size:12.5px;font-weight:800;background:linear-gradient(180deg,#fff,var(--card));box-shadow:0 4px 0 var(--edge),inset 0 2px 0 var(--hi),inset 0 0 0 2px var(--line);transition:transform .2s var(--spring),box-shadow .2s}
+@media (prefers-color-scheme:dark){.scard{background:linear-gradient(180deg,#3A3449,var(--card))}}
+.scard:active{transform:translateY(4px);box-shadow:0 0 0 var(--edge)}
+.scard .dmon{width:86px}
+.scard.s0 .dmon svg{filter:brightness(0);opacity:.18}.scard.s1 .dmon svg{filter:grayscale(1);opacity:.5}.scard.s0 span,.scard.s1 span{color:var(--mute)}
+.scard.buddy{box-shadow:0 4px 0 #D99A00,inset 0 0 0 3px var(--sun)}
+.scard em{position:absolute;top:4px;left:6px;font-style:normal;font-size:10.5px;background:var(--sun);color:#3A2400;border-radius:999px;padding:0 7px}
+.scard i{position:absolute;top:2px;right:8px;font-style:normal;color:#FFC21A;text-shadow:0 2px 0 #B87A00;font-size:18px}
+.sinfo{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:10px;border-radius:20px;background:var(--card);box-shadow:0 4px 0 var(--edge),inset 0 0 0 2px var(--line);text-align:left}
+.sinfo .dmon{width:110px;flex:none}.sinfo b{font-size:18px}
+</style>
 <section id="stage"></section>
-<p class="note">點任何單字或 🔊 都能聽發音。聽不到聲音時，請把手機靜音鍵關掉、音量調大，再點一次 🔊。<br>版本 v16</p>
+<p class="note">點任何單字或 🔊 都能聽發音。聽不到聲音時，請把手機靜音鍵關掉、音量調大，再點一次 🔊。<br>版本 v17</p>
 </main>
 <script>
 const U=[
@@ -285,10 +346,11 @@ function nav(){
 $("units").onclick=e=>{const b=e.target.closest("[data-u]");if(b){u=+b.dataset.u;start()}};
 $("modes").onclick=e=>{const b=e.target.closest("[data-m]");if(b){m=b.dataset.m;start()}};
 function start(){
- clearInterval(tmr);nav();qi=0;score=0;wrong=[];const un=U[u];
+ clearInterval(tmr);nav();qi=0;score=0;wrong=[];const un=U[u];SP.stop();
  if(m=="cards")return cards();
  if(m=="memo")return memo();
  if(m=="speed")return speed();
+ SP.start(GL.includes(m)?{text:AZ}:{unit:u,text:un.w.map(w=>w[0]).join(" ")});
  if(m=="listen"||m=="spell"||m=="dict"||m=="miss")qs=shuf(un.w).slice(0,5);
  if(m=="listen")qs=shuf(qs.concat(exQ(["read"],2).map(q=>Object.assign(q,{sec:"聽句子，選出正確的圖",say:q.rd,rd:0}))));
  if(m=="tf")qs=shuf(un.w.concat(un.w)).slice(0,8).map(w=>({w,s:Math.random()<.5?w:shuf(un.w.filter(v=>v!=w))[0]}));
@@ -312,7 +374,7 @@ function cards(){
  stage.innerHTML=`<div class="grid">`+un.w.map((w,i)=>`<button class="wcard" data-s="${w[0]}">${pic(w)}<span class="en">${w[0]}</span><span class="kk">${kk(w)}</span><span class="zh">${w[1]}</span></button>`).join("")+`</div><div class="sec">💬 句型</div>`+un.s.map(s=>`<button class="sent" data-s="${s[0].replace(/"/g,"&quot;")}"><span class="en">🔊 ${s[0]}</span><span class="zh">${s[1]}</span></button>`).join("");
 }
 stage.addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b)speak(b.dataset.s)});
-function head(){return `<div class="prog"><span>第 ${qi+1} / ${qs.length} 題</span><span>答對 ${score}</span></div>`}
+function head(){return SP.head()+`<div class="prog"><span>第 ${qi+1} / ${qs.length} 題</span><span>答對 ${score}</span></div>`}
 function ask(){
  if(qi>=qs.length)return end();
  first=true;const q=qs[qi],un=U[u];
@@ -382,13 +444,13 @@ function pick(ans,rev,say){
  };
 }
 function done(rev){
- if(first)score++;
+ if(first){score++;SP.hit()}
  $("msg").textContent=(first?"答對了！🎉":"完成了 👍")+(rev?" "+rev:"");
  setTimeout(()=>{qi++;ask()},rev?1700:1100);
 }
 // 結算畫面：三顆星（沒拿到的是灰色）一顆一顆跳出來；過關（≥ 2 星）撒彩帶
 function ST(n){let h="";for(let i=0;i<3;i++)h+=`<span class="${i<n?"s on":"s"}" style="animation-delay:${.15+i*.22}s">⭐</span>`;return h}
-function celebrate(st){if(st<2)return;document.querySelectorAll(".confetti").forEach(x=>x.remove());const b=document.createElement("div");b.className="confetti";b.setAttribute("aria-hidden","true");const cs=["#ff6b5e","#ffd21f","#16a3a0","#8e5bd8","#ff8fc0","#4f8ef7"];
+function celebrate(st,fromSP){if(!fromSP&&window.SP)SP.end(st);if(st<2)return;document.querySelectorAll(".confetti").forEach(x=>x.remove());const b=document.createElement("div");b.className="confetti";b.setAttribute("aria-hidden","true");const cs=["#ff6b5e","#ffd21f","#16a3a0","#8e5bd8","#ff8fc0","#4f8ef7"];
  for(let i=0;i<54;i++){const c=document.createElement("i");c.style.left=Math.random()*100+"%";c.style.background=cs[i%cs.length];c.style.animationDelay=Math.random()*.6+"s";c.style.animationDuration=1.6+Math.random()*1.4+"s";b.appendChild(c)}
  document.body.appendChild(b);setTimeout(()=>b.remove(),3600)}
 function endM(st,txt){
@@ -509,7 +571,7 @@ function askT(q){
  if(q.say)speak(q.say);
  let lock=false;
  $("ops").onclick=e=>{const b=e.target.closest(".opt");if(!b||lock)return;lock=true;const o=q.opts[+b.dataset.i];
-  if(o.ok){score++;b.classList.add("good");$("msg").textContent="答對了！🎉"}
+  if(o.ok){score++;SP.hit();b.classList.add("good");$("msg").textContent="答對了！🎉"}
   else{b.classList.add("bad");wrong.push(q.rev);$("ops").children[q.opts.findIndex(z=>z.ok)].classList.add("good");$("msg").textContent="綠色的才是正確答案"}
   setTimeout(()=>{qi++;ask()},o.ok?900:2000)};
 }
