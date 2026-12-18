@@ -86,7 +86,7 @@ const SP={
    const ok=sup||Math.random()<RATE,x=byId(W.id),mon=box.querySelector(".dmon");bb.innerHTML="";mon.classList.remove("pop");mon.classList.add("inball");
    const ball=document.createElement("span");ball.className="pball"+(sup?" super":"");box.insertBefore(ball,mon);
    setTimeout(()=>{const s=ld();
-    if(ok){const first=s.dex[x.id]!=2;s.dex[x.id]=2;if(first&&!s.buddy)s.buddy=x.id;if(!first)s.balls++;sv(s);ball.classList.add("done");
+    if(ok){const first=s.dex[x.id]!=2;s.dex[x.id]=2;if(first&&!s.buddy)s.buddy=x.id;if(!first)s.balls++;sv(s);if(window.SG)SG.add(first?10:2);ball.classList.add("done");
      document.getElementById("spMsg").innerHTML=first?`🎉 抓到了！<b>${title(x,s)}</b>（${en(x,s)}）加入圖鑑！`:`又抓到 <b>${title(x,s)}</b>！牠送你 1 顆 🫧 抓抓球`;
      try{tts(x.L?`${x.L}. ${x.w}!`:`${x.w}!`)}catch(e){}if(window.celebrate)celebrate(3,1);W=null;SP.bar()}
     else{ball.remove();mon.classList.remove("inball");mon.classList.add("pop");document.getElementById("spMsg").innerHTML=`差一點！<b>${title(x,s)}</b> 跳出來了，再丟一次！`;SP.balls()}
