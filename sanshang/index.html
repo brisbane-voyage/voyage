@@ -15,6 +15,7 @@
 <script src="avatar.js"></script>
 <script src="mons-art.js"></script>
 <script src="sprites.js"></script>
+<script src="games.js"></script>
 <title>三上英語練習小幫手</title>
 <meta name="claude:search" content="國小三年級上學期英語練習 App，搭配康軒 Wonder World 1 的單字與句型（非官方）。孩子可以選單元，用單字卡聽發音，玩聽音選圖、拼字、句子排排看和字母大小寫配對，答對拿星星。手機直式、色彩活潑的兒童學習小遊戲。">
 <style>
@@ -43,6 +44,7 @@ header p{margin:0 0 10px;color:var(--mute);font-size:13px}
 <div class="hrow"><div><h1>🌟 三上英語練習小幫手</h1>
 <p>搭配康軒 Wonder World 1 的單字與句型・非官方練習</p><div id="acct" class="acct"></div></div><button id="me" class="me" aria-label="我的角色"></button></div>
 <div id="spbar" class="spbar"></div>
+<div id="sghub" class="sghub"></div>
 <div class="row" id="units"></div>
 <div class="row" id="modes"></div>
 <div class="row" id="set" style="align-items:center"></div>
@@ -299,8 +301,70 @@ header p{color:rgba(255,255,255,.92);font-weight:600;font-size:12.5px}
 .sinfo{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:10px;border-radius:20px;background:var(--card);box-shadow:0 4px 0 var(--edge),inset 0 0 0 2px var(--line);text-align:left}
 .sinfo .dmon{width:110px;flex:none}.sinfo b{font-size:18px}
 </style>
+<style>
+/* ===== 每日挑戰、小遊戲、許願池（2026-12） ===== */
+.sghub{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 8px}
+.sgb{display:flex;flex-direction:column;align-items:center;gap:0;padding:7px 4px 8px;border-radius:18px;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.25);line-height:1.2;transition:transform .2s var(--spring),box-shadow .2s}
+.sgb span{font-size:24px;filter:drop-shadow(0 2px 1px rgba(0,0,0,.2))}.sgb b{font-size:14.5px}.sgb small{font-size:11px;opacity:.95}
+.sgb:active{transform:translateY(4px)}
+.sgb.daily{background:linear-gradient(160deg,#FF9F43,#FF6B6B);box-shadow:0 4px 0 #C2413F,inset 0 2px 0 rgba(255,255,255,.45)}.sgb.daily.done{filter:saturate(.5)}
+.sgb.games{background:linear-gradient(160deg,#34D399,#0FA3A3);box-shadow:0 4px 0 #0A7272,inset 0 2px 0 rgba(255,255,255,.45)}
+.sgb.wish{background:linear-gradient(160deg,#A78BFA,#7C3AED);box-shadow:0 4px 0 #5323B0,inset 0 2px 0 rgba(255,255,255,.45)}
+.sgdaily{margin:-4px 0 10px;padding:6px 12px;border-radius:14px;background:linear-gradient(180deg,#FFE3C9,#FFC58A);color:#5A2A00;font-weight:800;font-size:14px;text-align:center}
+.sgtitle{font-size:22px;font-weight:900;text-align:center;margin:0 0 12px}.sgtitle small{display:block;font-size:13px;font-weight:600;color:var(--mute)}
+.sglist{display:grid;gap:12px}
+.sgcard{display:flex;align-items:center;gap:12px;text-align:left;padding:12px;border-radius:22px;background:linear-gradient(180deg,#fff,var(--bg));box-shadow:0 5px 0 var(--edge),inset 0 2px 0 var(--hi),inset 0 0 0 2px var(--line);transition:transform .2s var(--spring),box-shadow .2s}
+@media (prefers-color-scheme:dark){.sgcard{background:linear-gradient(180deg,#3A3449,#2F2A3D)}}
+.sgcard:active{transform:translateY(5px);box-shadow:0 0 0 var(--edge)}
+.sgcard .gi{font-size:36px;width:60px;height:60px;flex:none;display:grid;place-items:center;border-radius:20px;background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.9) 0 10%,transparent 34%),linear-gradient(180deg,#FFE3EC,#FFB3C8);box-shadow:0 4px 0 #E07A9A}
+.sgcard b{display:block;font-size:18px}.sgcard small{display:block;color:var(--mute);font-size:13px}.sgcard .gb{color:#C98A00;font-weight:800}
+.gdots{display:flex;gap:5px;margin:-2px 0 12px}.gdots i{flex:1;height:8px;border-radius:5px;background:var(--line)}.gdots i.on{background:var(--sec)}.gdots i.cur{background:color-mix(in srgb,var(--sec) 40%,var(--line))}
+.sgback{display:block;margin:14px auto 0}
+.go.alt{background:linear-gradient(180deg,#fff,var(--card));color:var(--ink);text-shadow:none;box-shadow:0 5px 0 var(--edge),inset 0 0 0 2px var(--line)}
+.sgbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 4px}.sgbtns .go{margin:0}
+.earn{margin:12px auto 0;display:inline-block;padding:6px 14px;border-radius:999px;background:linear-gradient(180deg,#FFF3C9,#FFDD7E);color:#3A2400;font-weight:800;box-shadow:0 3px 0 #E0A21C}
+.earn small{opacity:.75}
+/* 泡泡 */
+.bubbles{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:6px 4px}
+.bub{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;align-content:center;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.95) 0 9%,rgba(255,255,255,0) 26%),radial-gradient(circle at 50% 55%,rgba(180,230,255,.35),rgba(120,190,255,.55) 70%,rgba(160,120,255,.7));box-shadow:inset 0 -8px 14px rgba(80,60,200,.25),0 6px 10px rgba(0,0,0,.12);animation:float 3s var(--d) ease-in-out infinite}
+.bub .en{font-size:22px}.bub .em{font-size:44px}.bub .sw{width:48px;height:48px}
+@keyframes float{50%{transform:translate(var(--x),-8px)}}
+.bub.pop{animation:popb .35s forwards}@keyframes popb{60%{transform:scale(1.25);opacity:.7}100%{transform:scale(0);opacity:0}}
+/* 火車 */
+.trainbox{overflow-x:auto;padding:6px 0 12px}
+.train{display:flex;align-items:flex-end;gap:6px;justify-content:center;min-width:max-content;margin:0 auto}
+.loco{font-size:46px;line-height:1}
+.car{width:50px;height:50px;border-radius:12px 12px 8px 8px;display:grid;place-items:center;font-size:28px;font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25);background:linear-gradient(180deg,#5AC8FA,#2F7BF6);box-shadow:0 5px 0 #1C4FA8,inset 0 2px 0 rgba(255,255,255,.45);position:relative}
+.car:nth-child(odd){background:linear-gradient(180deg,#FFB86B,#FF7A45);box-shadow:0 5px 0 #B8461E,inset 0 2px 0 rgba(255,255,255,.45)}
+.car::after{content:"";position:absolute;bottom:-11px;left:8px;right:8px;height:10px;background:radial-gradient(circle at 20% 50%,#333 0 4px,transparent 5px),radial-gradient(circle at 80% 50%,#333 0 4px,transparent 5px)}
+.car.miss{background:repeating-linear-gradient(45deg,#eee 0 6px,#ddd 6px 12px);color:#999;box-shadow:0 5px 0 #bbb}
+.car.fill{animation:pop .4s}
+/* 餵食 */
+.eater{width:120px;margin:0 auto 4px;transition:transform .3s}.eater svg{width:100%;height:auto}
+.eater.yum,.actor.yum{animation:yay .6s var(--spring) 2}
+.opt.food.eaten{animation:eat .5s forwards}@keyframes eat{to{transform:translateY(-140px) scale(.2);opacity:0}}
+/* 小劇場 */
+.stagebox{display:flex;align-items:flex-end;gap:8px;margin-bottom:10px;padding:10px;border-radius:20px;background:linear-gradient(180deg,#FFF0F6,#FFE2EC);box-shadow:inset 0 -10px 0 rgba(200,80,120,.12)}
+@media (prefers-color-scheme:dark){.stagebox{background:linear-gradient(180deg,#3A2E46,#2E2638)}}
+.actor{width:90px;flex:none}.actor svg{width:100%;height:auto}
+.bubble2{flex:1;min-width:0;background:var(--card);border-radius:18px 18px 18px 4px;padding:8px 10px;box-shadow:0 3px 0 var(--edge);text-align:left}.bubble2 .em{font-size:36px}
+/* 許願池 */
+.wbank{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0;padding:12px 18px;border-radius:24px;color:#3A2400;background:linear-gradient(160deg,#FFE98A,#FFC93C);box-shadow:0 5px 0 #D99A00}
+.wcoin{font-size:42px}.wbank b{font-size:36px;display:block;line-height:1}.wbank small{font-weight:800}
+.wlist{display:grid;gap:10px;margin:10px 0}
+.wcard{display:flex;align-items:center;gap:8px;padding:10px;border-radius:20px;background:linear-gradient(180deg,#fff,var(--bg));box-shadow:0 4px 0 var(--edge),inset 0 0 0 2px var(--line);text-align:left}
+@media (prefers-color-scheme:dark){.wcard{background:linear-gradient(180deg,#3A3449,#2F2A3D)}}
+.wcard.ask{box-shadow:0 4px 0 #6A3FD1,inset 0 0 0 3px #A78BFA}
+.wem{font-size:30px;flex:none}.wtx{flex:1;min-width:0}.wtx b{display:block;font-size:15px}.wtx small{color:var(--mute);font-weight:700;font-size:12px}
+.wbar2{height:9px;border-radius:6px;background:var(--line);overflow:hidden;margin:3px 0}.wbar2 i{display:block;height:100%;background:linear-gradient(180deg,#FFE98A,#FFB020)}
+.wgo{flex:none;padding:7px 11px;border-radius:999px;font-weight:900;font-size:13px;color:#fff;background:linear-gradient(180deg,#C4B5FD,#8B5CF6 55%,#6A3FD1);box-shadow:0 3px 0 #4C1D95}
+.wgo.off{color:var(--mute);background:var(--chip);box-shadow:0 3px 0 var(--edge)}
+.wst{font-size:12px;font-weight:800;color:#6A3FD1}
+.wdone{display:flex;flex-wrap:wrap;gap:6px}.wdone span{padding:4px 10px;border-radius:999px;background:var(--chip);font-weight:700;font-size:13px}
+@keyframes yay{40%{transform:scale(1.08) translateY(-4px)}}
+</style>
 <section id="stage"></section>
-<p class="note">點任何單字或 🔊 都能聽發音。聽不到聲音時，請把手機靜音鍵關掉、音量調大，再點一次 🔊。<br>版本 v18</p>
+<p class="note">點任何單字或 🔊 都能聽發音。聽不到聲音時，請把手機靜音鍵關掉、音量調大，再點一次 🔊。<br>版本 v19</p>
 </main>
 <script>
 const U=[
@@ -452,7 +516,7 @@ function done(rev){
 }
 // 結算畫面：三顆星（沒拿到的是灰色）一顆一顆跳出來；過關（≥ 2 星）撒彩帶
 function ST(n){let h="";for(let i=0;i<3;i++)h+=`<span class="${i<n?"s on":"s"}" style="animation-delay:${.15+i*.22}s">⭐</span>`;return h}
-function celebrate(st,fromSP){if(!fromSP&&window.SP)SP.end(st);if(st<2)return;document.querySelectorAll(".confetti").forEach(x=>x.remove());const b=document.createElement("div");b.className="confetti";b.setAttribute("aria-hidden","true");const cs=["#ff6b5e","#ffd21f","#16a3a0","#8e5bd8","#ff8fc0","#4f8ef7"];
+function celebrate(st,fromSP){if(!fromSP){if(window.SP)SP.end(st);if(window.SG)SG.onRoundEnd(st)}if(st<2)return;document.querySelectorAll(".confetti").forEach(x=>x.remove());const b=document.createElement("div");b.className="confetti";b.setAttribute("aria-hidden","true");const cs=["#ff6b5e","#ffd21f","#16a3a0","#8e5bd8","#ff8fc0","#4f8ef7"];
  for(let i=0;i<54;i++){const c=document.createElement("i");c.style.left=Math.random()*100+"%";c.style.background=cs[i%cs.length];c.style.animationDelay=Math.random()*.6+"s";c.style.animationDuration=1.6+Math.random()*1.4+"s";b.appendChild(c)}
  document.body.appendChild(b);setTimeout(()=>b.remove(),3600)}
 function endM(st,txt){
@@ -595,6 +659,7 @@ function wwPut(d,mode){
   if(L==null){localStorage.setItem(k,c);return}
   if(/^\d+$/.test(L)&&/^\d+$/.test(c)){if(+c>+L)localStorage.setItem(k,c);return}
   if(k=="ww1:av"){const a=J(L)||{},b=J(c)||{};a.got=[...new Set((a.got||[]).concat(b.got||[]))];["pass","d","w"].forEach(x=>{if((b[x]??-1)>(a[x]??-1))a[x]=b[x]});if(!a.g)a.g=b.g;if(!a.n)a.n=b.n;localStorage.setItem(k,JSON.stringify(a));return}
+  if(k=="ww1:shop"){localStorage.setItem(k,c);return}   // 星幣、願望：用雲端比較新的那份
   if(k=="ww1:dex"){const a=J(L)||{},b=J(c)||{};const mx=(x,y)=>{x=x||{};Object.keys(y||{}).forEach(i=>{if((y[i]||0)>(x[i]||0))x[i]=y[i]});return x};a.dex=mx(a.dex,b.dex);a.xp=mx(a.xp,b.xp);a.evo=Object.assign({},b.evo||{},a.evo||{});if(!a.buddy)a.buddy=b.buddy;["balls","sb","day","streak","pts","wish","pin"].forEach(x=>{if(b[x]!=null)a[x]=b[x]});localStorage.setItem(k,JSON.stringify(a));return}
  });
 }
