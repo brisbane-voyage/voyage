@@ -125,7 +125,7 @@ let L=null;
 function startLesson(wi,ui){
 const u0=WORLDS[wi].units[ui];const u=u0.dyn?Object.assign({},u0,{cards:u0.dyn()}):u0;
 L={wi,ui,u,id:WORLDS[wi].id+"-"+ui,step:0,hearts:5,correct:0,combo:0,picked:null,total:u.cards.filter(c=>["listen","mc","order","speak","input","rq","wfree"].includes(c.k)).length};
-show("scr-lesson");renderStep();
+show("scr-lesson");if(window.CATCH)CATCH.start();renderStep();
 }
 function hl(w,h){if(!h)return w;
 if(h.includes("_")){const [v,e]=h.split("_");const i=w.toLowerCase().lastIndexOf(v);if(i>=0&&w.toLowerCase().endsWith(e))return w.slice(0,i)+"<em>"+w.slice(i,i+1)+"</em>"+w.slice(i+1,-1)+"<em>"+w.slice(-1)+"</em>";return w}
@@ -220,11 +220,12 @@ if(passed){S.done[L.id]=true;S.stars[L.id]=Math.max(S.stars[L.id]||0,stars);if(p
 const nb=awardBadges();save();renderBar();window.sfx&&(passed?sfx.pass(stars):sfx.fail());if(nb.length&&window.sfx)setTimeout(()=>sfx.badge(),900);
 $("#result-body").innerHTML=`<div class="big mon-stage result-mon" data-mon="vox" data-mood="${passed?"cheer":"sigh"}"><span class="fb">${passed?(stars===3?"🏆":"⛵"):"🌧️"}</span></div><h2>${passed?(stars===3?"滿分通關！":"通關成功"):"這次先靠岸休息"}</h2><p>${passed?`${L.u.t} 完成，答對 ${L.correct} / ${L.total} 題`:`答對 ${L.correct} / ${L.total} 題。再聽一次卡片，下次一定過。`}</p>
 <div class="rows"><div><b>+${gain}</b><small>XP</small></div><div><b>${"★".repeat(stars)}${"☆".repeat(3-stars)}</b><small>星星</small></div><div><b>${S.streak} 天</b><small>連續航行</small></div><div><b>Lv ${lvl()}</b><small>航海等級</small></div></div>
+${window.CATCH?CATCH.finish(passed):""}
 ${nb.length?`<div class="card" style="margin-bottom:10px">新徽章：${nb.map(b=>b.em+" "+b.n).join("、")}</div>`:""}
 <button class="cta" id="r-next">${passed?"回到地圖":"重新挑戰"}</button><button class="cta ghost" id="r-again" style="margin-top:10px">${passed?"再玩一次這關":"回到地圖"}</button>`;
 $("#r-next").onclick=()=>passed?(renderMap(),show("scr-map")):startLesson(L.wi,L.ui);
 $("#r-again").onclick=()=>passed?startLesson(L.wi,L.ui):(renderMap(),show("scr-map"));
-show("scr-result");if(passed)confetti(stars===3?160:70);
+show("scr-result");if(window.CATCH)CATCH.after();if(passed)confetti(stars===3?160:70);
 }
 /* ---------- 徽章 ---------- */
 function worldDone(id){const w=WORLDS.find(x=>x.id===id);return !!w&&w.units.every((u,i)=>S.done[id+"-"+i])}
@@ -281,7 +282,8 @@ $("#btn-install").onclick=async()=>{if(deferredInstall){deferredInstall.prompt()
 $("#btn-install-back").onclick=()=>show("scr-map");
 if(matchMedia("(display-mode: standalone)").matches||navigator.standalone){$("#install-card").style.display="none"}
 document.addEventListener("touchend",function unlock(){if("speechSynthesis"in window){const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}document.removeEventListener("touchend",unlock)},{once:true});
-$("#btn-home").onclick=()=>{stopAll();renderMap();show("scr-map")};
+$("#btn-home").onclick=()=>{stopAll();renderMap();show("scr-map");if(window.CATCH)CATCH.renderHero()};
+$("#btn-dex").onclick=()=>{stopAll();show("scr-dex");if(window.CATCH)CATCH.dex()};
 $("#btn-profile").onclick=()=>{stopAll();renderProfile();show("scr-profile")};
 $("#btn-quit").onclick=()=>{if(confirm("離開這一關？這關的進度不會保存。")){stopAll();renderMap();show("scr-map")}};
 $("#btn-theme").onclick=()=>{const r=document.documentElement;const cur=r.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");r.dataset.theme=cur==="dark"?"light":"dark";try{localStorage.setItem(KEY+"-theme",r.dataset.theme)}catch(e){}};

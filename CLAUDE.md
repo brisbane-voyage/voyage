@@ -31,11 +31,13 @@ study.js 新增：lesson（文法重點）/ input（打字作答：填空、翻�
 - 新增口說題：在 speaking.js 的 TRAVEL 或 IELTS[band] 加 item，k 是關鍵字群組（每組任一字命中即算）
 - 任何改動後：bump sw.js 的 CACHE（新增 js 檔也要加進 FILES），並在手機 Safari/Chrome 實測發音與麥克風
 
-## 待辦（下一階段：抓寶系統）
-1. 題型試做時出現怪物與血條；答對扣血、答錯扣心；血量 <30% 可丟球
-2. 球：每日目標達成 +3；連續 7 天 +1 高級球
-3. 道館賽（每島最後一關）與徽章；八徽章解鎖布里斯本聯盟
-4. 圖鑑頁：剪影 → 灰 → 全彩；起始夥伴三選一
+## 抓寶系統（2026-12 完成）
+- js/catch.js（window.CATCH）＋ js/mons-art.js（原創怪物畫法，和 math/js/mons-art.js、sanshang/mons-art.js 同一份，改一邊要複製到其他兩份）
+- 怪物：起始夥伴 STARTERS 3 隻（s1 浪浪 dolphin、s2 尤尤 koala、s3 跳跳 kangaroo，第一次打開三選一）＋ 野生 WILD 32 隻（w01–w32，海灘大海／澳洲叢林／珊瑚礁河流／布里斯本城市四區，依世界索引 wi%4 出現）＋ 傳說 L1 南十字星龍；每隻的英文名字 en 就是單字，抓到會唸；id 不能改
+- 對戰：startLesson 時 CATCH.start()（L.total ≥ 3 才有）；L.correct 被改成 getter/setter，每次增加就是夥伴攻擊（hit），傷害讓約七成題目答對時血歸零；血 <30% 出現丟球（抓抓球 70%、血 0 時 90%、黃金球必中）；沒抓到的在結算畫面 #rbattle 還能丟
+- 道館賽：有 BOSS 的世界最後一關，館主是 3D 八傑（mon3d.js），通關拿道館徽章 S.gym；8 枚集滿 → 圖鑑出現傳說南十字星龍
+- 球：S.balls（一開始 5）、S.sballs；今日目標 50 XP 達成 +3（S.ballDay）、連續天數每 7 天 +1 黃金球（S.sDay）
+- 夥伴 S.buddy 每答對 +1 經驗 S.mxp，40 進化 S.evo；圖鑑 #scr-dex（頂列 📕），沒遇過剪影、遇過灰色、抓到全彩；首頁 hero 下方 .buddyrow 顯示夥伴、圖鑑數、徽章數、球數
 
 ## 數學大冒險（math/，獨立 PWA）
 - math/index.html、math/css/math.css、math/manifest.json、math/sw.js（CACHE 前綴 math-quest-，改檔要 +1）
