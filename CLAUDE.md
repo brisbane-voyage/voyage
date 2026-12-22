@@ -55,7 +55,7 @@ study.js 新增：lesson（文法重點）/ input（打字作答：填空、翻�
 - 四捨五入（概數）是四年級才教：四年級以前不要出需要四捨五入、估算的題目（估估看已移除）
 - 生活應用題庫 LIFE（20 種情境，每種運算各 5 種）：NB.life*（算答案）、NB.sop*（看情境選 ＋－×÷）；二年級加減地圖只出 ＋－，學過乘法才出 ×，三年級起才有 ÷
 - 二、三年級應用題 word() 各有 6～8 種生活情境，避免題目重複
-- 九九乘法表教學：showTable(g,焦點,重點排)（app.js），新手村世界頁有「📖 九九乘法表」、地圖有 lesson:[…] 時顯示「先學…的乘法」；選一排 → 每一句的圓點分組圖、口訣小提示、唸一句／唸整排、可點的 9×9 表
+- 九九乘法表教學：showTable(g,焦點,重點排,from)（app.js），首頁有「📖 九九乘法表」大按鈕（from='home'，返回回首頁）、新手村世界頁也有「📖 九九乘法表」、地圖有 lesson:[…] 時顯示「先學…的乘法」；選一排 → 每一句的圓點分組圖、口訣小提示、唸一句／唸整排、可點的 9×9 表
 - 乘法題 mulGens(T)：arr 看圖（排列）、skip 跳著數、comm（乘積相同換一組九九 a×b=c×□、再多／少一個 a×b±a=a×□，不出 2×4=4×□ 這種）、table 看九九表找「?」，另有 rep／mul／miss／cmp／word
 - 難度底線：價目表「貴多少」差距 ≥15 且要借位，並有兩步驟（付錢找回、買好幾個）；二年級生活題用三位數且要進位／借位；兩步驟應用題 NB.two2a／two2／two3；付錢用 payFor()
 - 出題 pickGen()：同一種題型不連續出現，一關裡同一種最多出 cap 次
@@ -65,7 +65,7 @@ study.js 新增：lesson（文法重點）/ input（打字作答：填空、翻�
 - 3D 黏土玩具版（2026-12）：主題色陽光金（首頁 --wc #E07A00）＋天空藍背景，各世界仍用自己的顏色；角色、配件、怪物的立體光影由 MQ_AV.clay(svg字串) 把純色 fill 換成同色放射漸層（漸層動態加到頁面上的 #clay-defs）；題目圖（積木、錢幣、圓點、價目牌）的漸層定義在 index.html 的 #fig-defs，用 CSS fill:url(#…)；math.css 最後一段是 3D 樣式（按鈕下方的厚度 --edge、按下回彈 --spring）
 - 皮克斯風格的頭（2026-12）：avatar.js 的 pxHead(girl,髮色,{hair,long}) 畫頭、耳朵、大眼睛（有顏色的瞳孔 #pxIris＋兩個亮點、眼皮線，女生有睫毛）、眉毛、鼻子、張嘴笑、腮紅、有亮澤的瀏海；寫在三上英語的座標（頭中心 50,41），數學用 transform translate(-12 0.4) scale(2.24) 套用；兩個 App 的 avatar.js 各有一份相同的 pxHead，改一邊要同步另一邊。怪物眼睛也改成大眼睛（mqSclera）
 - 抓怪物（2026-12）：math/js/mons-art.js（原創怪物畫法 MONART.draw(spec,stage)，和 sanshang/mons-art.js 是同一份，改一邊要複製到另一邊）、math/js/mons.js（MQ_MONS 40 隻，每世界 8 隻，id m01–m40 不能改，有 evo 的會進化）。玩法在 app.js「抓怪物」段：小關卡開始時 pickWild 出一隻野生怪物（WILD_HP 4），答對一題扣一格（onCorrect）；過關且牠累了，結算畫面 catchPanel 丟球（抓抓球 CATCH_RATE 75%、黃金球必中）；今日答對 DAY_GOAL 20 題送 3 顆球，連續 7 天送 1 顆黃金球；夥伴 S.buddy 每答對 +1 經驗，EVO_XP 30 進化；圖鑑 showDex（沒遇過剪影、遇過灰色、抓到全彩）；首頁小島上站著夥伴。存檔欄位 S.dex/mxp/evo/buddy/balls/sballs/day/streak，也放進備份碼。球是原創設計（薄荷綠＋星星），不要畫成寶可夢的紅白球
-- 小遊戲、每日挑戰、星幣、許願池（2026-12）：math/js/games.js（window.MQG：hub() 遊戲大廳、wish() 許願池），透過 app.js 最後的 window.MQ 取用存檔與音效。4 個小遊戲各 6 回合（打地鼠 60 秒）：shop 怪物商店（點錢幣付剛好／找錢）、whack 九九打地鼠、pizza 分披薩（選片數、點配料，等值分數也算對）、clock 時鐘救援（拖分針，時針跟著走；二年級 5 分一格）。每日挑戰 startDaily(g)（P.daily，今天開放的地圖隨機 8 題，第一次完成送 30 星幣＋1 球，S.dailyC）。星幣 S.pts：第一次答對 +1、過關 星×5、魔王 20+星×5、小遊戲 星×5、抓到怪物 +10。許願池：S.wish（爸媽設定獎勵與星幣，孩子可寫「我想要…」等爸媽定價）、孩子按許願 → 狀態 ask → 爸媽輸入 4 位數密碼 S.pin 確認才扣星幣；爸媽也可送星幣。重新開始會保留獎勵清單與密碼
+- 小遊戲、每日挑戰、星幣、許願池（2026-12）：math/js/games.js（window.MQG：hub() 遊戲大廳、wish() 許願池），透過 app.js 最後的 window.MQ 取用存檔與音效。4 個小遊戲各 6 回合（打地鼠 60 秒）：shop 怪物商店（點錢幣付剛好／找錢）、whack 九九打地鼠、pizza 分披薩（選片數、點配料，等值分數也算對）、clock 時鐘救援（拖分針，時針跟著走；二年級 5 分一格）。怪物商店有「✏️ 計算紙」（用 app.js 的 setupScratch／closeScratch，經 window.MQ 取用）。每日挑戰 startDaily(g)（P.daily，今天開放的地圖隨機 8 題，第一次完成送 30 星幣＋1 球，S.dailyC）。星幣 S.pts：第一次答對 +1、過關 星×5、魔王 20+星×5、小遊戲 星×5、抓到怪物 +10。許願池：S.wish（爸媽設定獎勵與星幣，孩子可寫「我想要…」等爸媽定價）、孩子按許願 → 狀態 ask → 爸媽輸入 4 位數密碼 S.pin 確認才扣星幣；爸媽也可送星幣。重新開始會保留獎勵清單與密碼
 - 雲端帳號（2026-12）：math/js/cloud.js（和 sanshang/cloud.js 同一份，改一邊要複製到另一邊；window.CLOUD.make）。使用者名稱＋密碼註冊（不需要 email），後端是 Supabase 專案 eunice-daily-todo（hnqklyeicazxfmcdvqds，和其他 App 共用但表格分開）：表格 voyage_accounts / voyage_tokens / voyage_saves（RLS 開、沒有 policy，瀏覽器不能直接讀寫），只能透過 RPC voyage_register / voyage_login（錯 8 次鎖 10 分鐘）/ voyage_load / voyage_save / voyage_logout；前端放的是 publishable key。數學：帳號存在 localStorage math-quest-acct，save() 會 CL.schedule() 3 秒後上傳；開 App 時 CL.sync()（雲端比較新就 cloudPut 合併後重新整理）；登入時本機沒有主人又有進度會問要不要合併；登出先上傳再清空本機（換別人玩）。第一次打開會出現歡迎視窗（登入／註冊／先不要），選角色視窗也有「登入」
 
 ## 三上英語練習小幫手（sanshang/，獨立 PWA）

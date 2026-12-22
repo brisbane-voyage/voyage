@@ -48,6 +48,8 @@ function end(st,msg,score){
   $('#gAgain').onclick=()=>start(id);$('#gHub').onclick=hub;$('#gWish').onclick=wish;
   G=null;scrollTo(0,0);
 }
+/* 計算紙（和闖關的一樣：筆、紅筆、擦、清除；上方附縮小的題目） */
+const scratch=sq=>`<div class="scratch" id="scr" aria-label="計算紙"><div class="sbar"><button data-t="pen" class="on">✏️ 筆</button><button data-t="red">🖍️ 紅筆</button><button data-t="erase">🧽 擦</button><button data-t="clear">🗑️ 清除</button><span class="grow"></span><button data-t="close" class="sclose">收起 ▾</button></div><div class="sq" aria-hidden="true">${sq}</div><canvas id="scv"></canvas></div>`;
 /* ---------- 怪物商店：付剛好的錢／找錢 ---------- */
 const MONEY=[[1000,'b'],[500,'b'],[100,'b'],[50,'c'],[10,'c'],[5,'c'],[1,'c']];
 const GOODS=[['🍎','蘋果'],['🧃','果汁'],['🍙','飯糰'],['📒','筆記本'],['🧸','小熊'],['🎈','氣球'],['🍦','冰淇淋'],['🖍️','蠟筆'],['🪀','溜溜球'],['📚','故事書'],['⚽','足球'],['🎨','畫具']];
@@ -58,17 +60,19 @@ function shopQ(){
   const paid=change?([100,500,1000,2000].find(x=>x>price)||1000):0;
   G.target=change?paid-price:price;G.tray=[];
   const coins=MONEY.filter(m=>m[0]<=Math.max(G.target,1)*1||m[0]<=100).map(m=>m[0]).filter(v=>v<=Math.max(1000,G.target));
-  frame(`<div class="qcard shop"><div class="seller">${Q.catchPanel?'' :''}<span class="sicon">${item[0]}</span><div class="stag"><b>${item[1]}</b><span>${price} 元</span></div></div>
+  const askTxt=change?`${item[1]} ${price} 元，你付了 <b>${paid}</b> 元，要找多少錢？`:`${item[1]} ${price} 元，付剛好的錢`;
+  frame(`<div class="qcard shop"><div class="qtop"><span></span><span class="qtools"><button class="say" id="bScr">✏️ 計算紙</button></span></div><div class="seller">${Q.catchPanel?'' :''}<span class="sicon">${item[0]}</span><div class="stag"><b>${item[1]}</b><span>${price} 元</span></div></div>
     <p class="ask">${change?`你付了 <b>${paid}</b> 元，怪物老闆要找你多少錢？<br><small>點下面的錢，放出要找的錢</small>`:`付剛好 <b>${price}</b> 元！<br><small>點下面的錢放進盤子</small>`}</p>
     <div class="tray" id="tray"><span class="tph">盤子是空的</span></div>
     <div class="wallet">${coins.map(v=>money(v)).join('')}</div>
-    <div class="gbtns"><button class="big-btn ghost" id="gClr">清空盤子</button><button class="big-btn" id="gPay">${change?'找錢':'付錢'}</button></div></div>`,'錢幣與加減');
+    <div class="gbtns"><button class="big-btn ghost" id="gClr">清空盤子</button><button class="big-btn" id="gPay">${change?'找錢':'付錢'}</button></div></div>${scratch(`<p>${askTxt}</p>`)}`,'錢幣與加減');
+  Q.setupScratch();
   const tray=$('#tray');
   const paint=()=>{tray.innerHTML=G.tray.length?G.tray.map((v,i)=>money(v,'in').replace('data-v',`data-i="${i}" data-v`)).join(''):'<span class="tph">盤子是空的</span>'};
   Q.app.querySelectorAll('.wallet .mny').forEach(b=>b.onclick=()=>{Q.sfx.tap();if(G.tray.length>=24)return;G.tray.push(+b.dataset.v);G.tray.sort((a,b)=>b-a);paint()});
   tray.onclick=e=>{const b=e.target.closest('.mny');if(!b)return;G.tray.splice(+b.dataset.i,1);paint()};
   $('#gClr').onclick=()=>{G.tray=[];paint()};
-  $('#gPay').onclick=()=>{const sum=G.tray.reduce((a,b)=>a+b,0);
+  $('#gPay').onclick=()=>{Q.closeScratch();const sum=G.tray.reduce((a,b)=>a+b,0);
     if(sum===G.target){good();tray.classList.add('ok');tray.insertAdjacentHTML('beforeend',`<span class="yay">✔ 剛好 ${sum} 元！</span>`);nextRound(shopQ)}
     else{bad($('.qcard'));Q.toast(sum<G.target?`還不夠喔！現在是 ${sum} 元`:`太多了！現在是 ${sum} 元`)}};
 }

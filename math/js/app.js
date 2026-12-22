@@ -176,6 +176,7 @@ let view='home', cur={g:null}, P=null;
 function pushNav(){if(!(history.state&&history.state.mq))history.pushState({mq:1},'')}
 window.addEventListener('popstate',()=>{
   if(view==='play'){if(confirm('要離開這一關嗎？這一關的進度不會保存。')){P=null;showWorld(cur.g)}pushNav();return}
+  if(view==='table'&&tableFrom==='home'){stopSay();showHome();return}
   if(view==='result'||view==='book'||view==='table'){stopSay();showWorld(cur.g);pushNav();return}
   if(view==='games'&&window.MQG&&MQG.playing()){MQG.hub();pushNav();return}
   if(['world','wardrobe','dex','games','wish'].includes(view)){showHome();return}
@@ -203,6 +204,7 @@ function showHome(){
       <button class="hubcard daily-c ${S.dailyC===today()?'done':''}" id="bDaily"><span class="hi">📅</span><span class="ht"><b>每日挑戰</b><small>${S.dailyC===today()?'今天完成了！明天再來 ✅':`${world(S.last||2).name}・8 題，完成送 30 🪙＋1 🫧`}</small></span></button>
       <button class="hubcard games-c" id="bGames"><span class="hi">🎮</span><span class="ht"><b>小遊戲</b><small>商店・打地鼠・披薩・時鐘</small></span></button>
       <button class="hubcard wish-c" id="bWish"><span class="hi">🌠</span><span class="ht"><b>許願池</b><small>🪙 ${S.pts} 個星幣</small></span></button>
+      <button class="hubcard table-c" id="bTimes"><span class="hi">📖</span><span class="ht"><b>九九乘法表</b><small>每一排都有圖、口訣和唸給你聽</small></span></button>
     </div>
     <div class="worlds">${W.map(w=>{const s=worldStars(w),max=w.maps.length*12;const cleared=w.maps.filter((m,mi)=>star(w.g,mi,3)>0).length;
       return `<button class="wcard" data-g="${w.g}" style="--c:${w.color};--d:${w.dark}">
@@ -224,6 +226,7 @@ function showHome(){
   $('#bBackup').onclick=showBackup;
   $('#bName').onclick=()=>{sfx.tap();askName()};
   $('#bDaily').onclick=()=>{sfx.tap();if(S.dailyC===today()&&!confirm('今天已經完成了，要再玩一次嗎？（不會再送獎勵）'))return;startDaily(S.last||2)};
+  $('#bTimes').onclick=()=>{sfx.tap();pushNav();showTable(2,2,[],'home')};
   $('#bGames').onclick=()=>{sfx.tap();pushNav();MQG.hub()};
   $('#bWish').onclick=()=>{sfx.tap();pushNav();MQG.wish()};
   $('#bDex').onclick=()=>{sfx.tap();pushNav();showDex(S.last||2)};
@@ -324,8 +327,9 @@ function dotsHTML(a,b){ // b 組，每組 a 個
   if(a===0)return `<div class="tgrps">${Array(b).fill('<span class="grp empty">0</span>').join('')}</div>`;
   return `<div class="tgrps">${Array.from({length:b},()=>`<span class="grp" style="grid-template-columns:repeat(${Math.min(a,5)},12px)">${'<i></i>'.repeat(a)}</span>`).join('')}</div>`;
 }
-function showTable(g,focus,rows){
-  view='table';cur.g=g;const w=world(g);setTheme(w);rows=rows||[];
+let tableFrom='world';
+function showTable(g,focus,rows,from){
+  view='table';tableFrom=from||'world';cur.g=g;const w=world(g);setTheme(w);rows=rows||[];
   let r=focus==null?2:focus,c=1;
   app.innerHTML=`<section class="screen ttab">
     <div class="bar"><button class="bar-btn" id="bBack" aria-label="返回">‹</button><div class="grow"><b>📖 九九乘法表</b><small>點一個數字，看看它的乘法</small></div></div>
@@ -355,7 +359,7 @@ function showTable(g,focus,rows){
   $('#tPrev').onclick=()=>{c=c>1?c-1:9;paint()};$('#tNext').onclick=()=>{c=c<9?c+1:1;paint()};
   $('#tSpeak').onclick=()=>say(`${r} × ${c} = ${r*c}`);
   $('#tAll').onclick=()=>say([1,2,3,4,5,6,7,8,9].map(j=>`${r} × ${j} = ${r*j}`).join('，'));
-  $('#bBack').onclick=()=>{stopSay();showWorld(g)};
+  $('#bBack').onclick=()=>{stopSay();tableFrom==='home'?(history.state&&history.state.mq?history.back():showHome()):showWorld(g)};
   paint();window.scrollTo(0,0);
 }
 
@@ -712,6 +716,6 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
 
 if(location.hash==='#test')window.__mq={get P(){return P},check,ansText,speechText,render:renderQ};
 if(CL)CL.sync().then(ch=>{if(ch)location.reload()});
-window.MQ={get S(){return S},save,sfx,confetti,toast,onCorrect,addPts,pushNav,showHome,setView:v=>{view=v},app,say,stopSay,today,world,W,escH,catchPanel};
+window.MQ={get S(){return S},setupScratch,closeScratch,save,sfx,confetti,toast,onCorrect,addPts,pushNav,showHome,setView:v=>{view=v},app,say,stopSay,today,world,W,escH,catchPanel};
 showHome();
 })();

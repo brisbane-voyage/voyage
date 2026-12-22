@@ -673,3 +673,5 @@ body{font-family:var(--font);background:var(--bg) linear-gradient(180deg,var(--s
 .wst{flex:none;font-size:13px;font-weight:800;color:#6A3FD1}
 .wdone{display:flex;flex-wrap:wrap;gap:6px}.wdone span{padding:4px 10px;border-radius:999px;background:var(--chip);font-weight:700;font-size:13px}
 .acct{position:relative;margin:-4px 0 6px}
+
+.table-c{grid-column:span 2;background:radial-gradient(60% 80% at 15% 10%,rgba(255,255,255,.35),transparent 60%),linear-gradient(160deg,#60A5FA,#2563EB);box-shadow:0 6px 0 #1E40AF,inset 0 2px 0 rgba(255,255,255,.5)}
