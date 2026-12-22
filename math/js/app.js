@@ -328,6 +328,9 @@ function dotsHTML(a,b){ // b 組，每組 a 個
   return `<div class="tgrps">${Array.from({length:b},()=>`<span class="grp" style="grid-template-columns:repeat(${Math.min(a,5)},12px)">${'<i></i>'.repeat(a)}</span>`).join('')}</div>`;
 }
 let tableFrom='world';
+// 口訣唸法：2×1=2 唸「二一二」、2×5=10 唸「二五一十」，不唸乘、等於
+const ZD='零一二三四五六七八九';
+const kj=(a,b)=>{const p=a*b,t=Math.floor(p/10),o=p%10;return ZD[a]+ZD[b]+(p<10?ZD[p]:p===10?'一十':(t>1?ZD[t]:'')+'十'+(o?ZD[o]:''))};
 function showTable(g,focus,rows,from){
   view='table';tableFrom=from||'world';cur.g=g;const w=world(g);setTheme(w);rows=rows||[];
   let r=focus==null?2:focus,c=1;
@@ -349,16 +352,16 @@ function showTable(g,focus,rows,from){
     $('#tDots').innerHTML=dotsHTML(r,c);
     $('#tSay').textContent=`${c} 個 ${r}，是 ${r*c}`;
     $('#tRow').innerHTML=[1,2,3,4,5,6,7,8,9].map(j=>`<button class="tl ${j===c?'on':''}" data-c="${j}">${r} × ${j} = ${r*j}</button>`).join('');
-    $('#tRow').querySelectorAll('.tl').forEach(b=>b.onclick=()=>{c=+b.dataset.c;paint();say(`${r} × ${c} = ${r*c}`)});
+    $('#tRow').querySelectorAll('.tl').forEach(b=>b.onclick=()=>{c=+b.dataset.c;paint();say(kj(r,c))});
     $('#tTip').innerHTML='💡 '+TIPS[r];
     app.querySelectorAll('.tchip').forEach(b=>b.classList.toggle('on',+b.dataset.n===r));
     app.querySelectorAll('.tgrid td').forEach(td=>{const i=+td.dataset.r,j=+td.dataset.c;td.className=(i===r&&j===c)?'cur':(i===r)?'row':''});
   };
   app.querySelectorAll('.tchip').forEach(b=>b.onclick=()=>{sfx.tap();r=+b.dataset.n;c=1;paint()});
-  app.querySelectorAll('.tgrid td').forEach(td=>td.onclick=()=>{r=+td.dataset.r;c=+td.dataset.c;paint();say(`${r} × ${c} = ${r*c}`)});
+  app.querySelectorAll('.tgrid td').forEach(td=>td.onclick=()=>{r=+td.dataset.r;c=+td.dataset.c;paint();say(kj(r,c))});
   $('#tPrev').onclick=()=>{c=c>1?c-1:9;paint()};$('#tNext').onclick=()=>{c=c<9?c+1:1;paint()};
-  $('#tSpeak').onclick=()=>say(`${r} × ${c} = ${r*c}`);
-  $('#tAll').onclick=()=>say([1,2,3,4,5,6,7,8,9].map(j=>`${r} × ${j} = ${r*j}`).join('，'));
+  $('#tSpeak').onclick=()=>say(kj(r,c));
+  $('#tAll').onclick=()=>say([1,2,3,4,5,6,7,8,9].map(j=>kj(r,j)).join('，'));
   $('#bBack').onclick=()=>{stopSay();tableFrom==='home'?(history.state&&history.state.mq?history.back():showHome()):showWorld(g)};
   paint();window.scrollTo(0,0);
 }
