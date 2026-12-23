@@ -246,6 +246,91 @@ table(){const r=pick(T.filter(x=>x>0)),c=R(1,9);let t='';const W=10*28;
 cmp(){const a=pick(T),b=R(1,9),c=pick(T),d=R(1,9);return {q:CQ(`${a} × ${b} ○ ${c} × ${d}`),a:CMP(a*b,c*d),e:`先算出來：${a} × ${b} = ${a*b}，${c} × ${d} = ${c*d}。<br>所以填 ${a*b>c*d?'＞':a*b<c*d?'＜':'＝'}`}},
 }}
 const m258=mulGens([2,5,4,8]), m3697=mulGens([3,6,9,7,1,0]), mAll=mulGens([2,3,4,5,6,7,8,9]);
+/* ======================================================
+   考卷題型：乘法（二上）——題目原創，只借題型
+   重點：被乘數寫「一份有多少」、乘數寫「有幾份」（一盤 3 個，7 盤 → 3 × 7）
+   ====================================================== */
+const SCN=[ // 情境：s 一份的句子（A 會換成數字）、n 份的量詞、u 東西的量詞、em 圖
+  {s:'一盤蛋糕有 A 個',n:'盤',u:'個',em:'🧁'},{s:'一盒壽司有 A 個',n:'盒',u:'個',em:'🍣'},
+  {s:'一盤餅乾有 A 塊',n:'盤',u:'塊',em:'🍪'},{s:'一盒水蜜桃有 A 顆',n:'盒',u:'顆',em:'🍑'},
+  {s:'一根糖葫蘆有 A 顆草莓',n:'根',u:'顆',em:'🍓'},{s:'一桶炸雞有 A 塊',n:'桶',u:'塊',em:'🍗'},
+  {s:'一袋糖果有 A 顆',n:'袋',u:'顆',em:'🍬'},{s:'一串葡萄有 A 顆',n:'串',u:'顆',em:'🍇'},
+  {s:'一個花盆種了 A 朵花',n:'個花盆',u:'朵',em:'🌷'},{s:'一籃蘋果有 A 顆',n:'籃',u:'顆',em:'🍎'},
+  {s:'一包貼紙有 A 張',n:'包',u:'張',em:'⭐'},{s:'一個魚缸有 A 條魚',n:'個魚缸',u:'條',em:'🐟'}];
+const scn=(a,b)=>{const c=pick(SCN);return Object.assign({},c,{st:c.s.replace('A',a)+'，<br>有 '+b+' '+c.n+'。',ask:`一共有幾${c.u}？`})};
+const plusN=(a,k)=>Array(k).fill(a).join(' + ');
+const ORDER=(a,b,n,u)=>`一${n}有 ${a} ${u}，有 ${b} ${n}，就是 ${b} 個 ${a}。<br>先寫一份有多少（${a}），再寫有幾份（${b}）：<b>${a} × ${b}</b> = ${a*b}`;
+function groupsFig(a,b,em){ // b 個框，每框 a 個
+  const cols=a<=5?a:Math.ceil(a/2),rows=a<=5?1:2,C=24,bw=cols*C+12,bh=rows*C+12,per=b<=4?b:Math.ceil(b/2),G=10;let s='';
+  for(let k=0;k<b;k++){const X=(k%per)*(bw+G),Y=Math.floor(k/per)*(bh+G);s+=`<rect x="${X}" y="${Y}" width="${bw}" height="${bh}" rx="12" fill="#FFF4DC" stroke="#E0A040" stroke-width="2"/>`;
+    for(let i=0;i<a;i++)s+=`<text x="${X+6+(i%cols)*C+C/2}" y="${Y+6+Math.floor(i/cols)*C+19}" text-anchor="middle" font-size="19">${em}</text>`}
+  const W=per*(bw+G)-G,H=Math.ceil(b/per)*(bh+G)-G;return `<svg class="fig wide" viewBox="-2 -2 ${W+4} ${H+4}" role="img" aria-hidden="true">${s}</svg>`}
+function mxGens(T){const A=T.filter(x=>x>1),ab=()=>{let a,b;do{a=pick(A);b=R(2,9)}while(a===b);return [a,b]};return {
+say(){const [a,b]=ab();const ok=[`${a} 的 ${b} 倍`,`${b} 個 ${a}`,`${a} 有 ${b} 個`],no=[`${b} 的 ${a} 倍`,`${a} 個 ${b}`,`${b} 有 ${a} 個`];
+  const c=Math.random()<.5?scn(a,b):null,head=c?story(c.st,'下面哪一個說法是正確的？'):`<div class="big2">${plusN(a,b)}</div>`;
+  if(c||Math.random()<.5)return {q:lead(c?'選出正確的說法':'和哪一個說法一樣？')+head,a:MC(pick(ok),no),e:`${b} 個 ${a} 加起來，可以說「${b} 個 ${a}」、「${a} 有 ${b} 個」，也就是「${a} 的 ${b} 倍」，寫成 ${a} × ${b}。<br>「${b} 的 ${a} 倍」是 ${a} 個 ${b}，不一樣喔！`};
+  return {q:lead('哪一個說法<b>不一樣</b>？')+head,a:MC(pick(no),ok),e:`${plusN(a,b)} 是 ${b} 個 ${a}，也就是「${a} 的 ${b} 倍」、「${a} 有 ${b} 個」。<br>「${b} 的 ${a} 倍」、「${a} 個 ${b}」說的是另一種，所以不一樣。`}},
+pickx(){const [a,b]=ab(),c=scn(a,b),t=R(0,2);
+  if(t===0)return {q:lead('選出正確的算式')+story(c.st,c.ask),a:MC(`${a} × ${b}`,[`${b} × ${a}`,`${a} + ${b}`,b>2?plusN(a,b-1):`${a} × ${b+1}`]),e:ORDER(a,b,c.n,c.u)};
+  if(t===1)return {q:lead('選出正確的加法算式')+story(c.st,c.ask),a:MC(plusN(a,b),[plusN(b,a),plusN(a,b-1),plusN(a,b+1)]),e:`有 ${b} ${c.n}，就是 ${b} 個 ${a} 加起來：<br><b>${plusN(a,b)}</b> = ${a*b}`};
+  return {q:lead('選出正確的算式和答案')+story(c.st,c.ask),a:MC(`${a} × ${b} = ${a*b}`,[`${b} × ${a} = ${a*b}`,`${a} + ${b} = ${a+b}`,`${a} × ${b} = ${a*(b+1)}`]),e:ORDER(a,b,c.n,c.u)}},
+pic(){const [a,b]=ab(),c=pick(SCN);const fig=groupsFig(a,b,c.em);
+  if(Math.random()<.6)return {q:lead('看圖選乘法算式')+`<div class="ask">一${c.n}有 ${a} ${c.u}，有 ${b} ${c.n}。<br>哪一個算式是對的？</div>`,fig,a:MC(`${a} × ${b}`,[`${b} × ${a}`,`${a} + ${b}`,`${a+1} × ${b}`]),e:ORDER(a,b,c.n,c.u)};
+  return {q:lead('看圖寫出乘法算式')+`<div class="ask">每一${c.n}一樣多。<br>一共有幾${c.u}？</div>`,fig,a:M([{v:a},{v:b,pre:'×'},{v:a*b,pre:'=',suf:c.u}]),e:`數一數：一${c.n}有 ${a} ${c.u}，有 ${b} ${c.n}。<br>${ORDER(a,b,c.n,c.u).split('<br>')[1]}`}},
+times(){const [a,b]=ab(),c=scn(a,b),t=R(0,2);
+  if(t===0)return {q:lead('填填看')+story(c.st,c.ask),a:M([{v:b,pre:`${a} 的`,suf:'倍'},{v:a*b,pre:'是',suf:c.u}]),e:`${b} 個 ${a} 就是 ${a} 的 <b>${b}</b> 倍，${a} × ${b} = <b>${a*b}</b>`};
+  if(t===1)return {q:lead('寫出乘法算式')+story(c.st,c.ask),a:M([{v:a},{v:b,pre:'×'},{v:a*b,pre:'=',suf:c.u}]),e:ORDER(a,b,c.n,c.u)};
+  return {q:lead('填填看')+story(c.st,c.ask),a:M([{v:b,pre:`${a} ×`},{v:a*b,pre:'=',suf:c.u}]),e:ORDER(a,b,c.n,c.u)}},
+terms(){const [a,b]=ab();
+  if(Math.random()<.65)return {q:lead('填填看')+`<div class="big">${a} × ${b} = ${a*b}</div><div class="ask">被乘數、乘數、積各是多少？</div>`,a:M([{v:a,pre:'被乘數'},{v:b,pre:'乘數'},{v:a*b,pre:'積'}]),e:`寫在 × 前面的是<b>被乘數</b> ${a}，後面的是<b>乘數</b> ${b}，算出來的答案叫做<b>積</b> ${a*b}。`};
+  return {q:`<div class="ask">被乘數是 ${a}，乘數是 ${b}，<br>積是多少？</div>`,a:N(a*b),e:`被乘數 × 乘數 = 積：<br>${a} × ${b} = <b>${a*b}</b>`}},
+diff(){const a=pick(A);let b,c;do{b=R(1,9);c=R(1,9)}while(Math.abs(b-c)<1||b===c);const more=b>c,d=Math.abs(b-c),w=more?'多':'少';
+  if(Math.random()<.5)return {q:lead('想一想')+`<div class="ask">「${a} × ${b}」比「${a} × ${c}」<br>${w}幾個 ${a}？</div>`,a:N(d,'個'),e:`${a} × ${b} 是 ${b} 個 ${a}，${a} × ${c} 是 ${c} 個 ${a}。<br>${Math.max(b,c)} − ${Math.min(b,c)} = <b>${d}</b>，${w} ${d} 個 ${a}`};
+  return {q:lead('填填看')+`<div class="ask">${a} × ${b} 比 ${a} × ${c} ${w}幾個 ${a}？<br>也就是${w}多少？</div>`,a:M([{v:d,pre:w,suf:`個 ${a}`},{v:d*a,pre:`也就是${w}`}]),e:`${w} ${d} 個 ${a}，也就是 ${a} × ${d} = <b>${a*d}</b>。<br>（${a*b} 和 ${a*c} 差 ${a*d}）`}},
+same(){const facs=p=>{const r=[];for(let x=2;x<=9;x++)if(p%x===0&&p/x>=2&&p/x<=9)r.push(`${x} × ${p/x}`);return r};
+  for(let k=0;k<40;k++){const a=pick(A),b=R(2,9),p=a*b,ok=facs(p);if(ok.length<2)continue;
+    const no=[];[[a,b+1],[a+1,b],[a,b-1],[a-1,b],[b,a+1],[b+1,a]].forEach(([x,y])=>{const h=`${x} × ${y}`;if(x>=2&&x<=9&&y>=2&&y<=9&&x*y!==p&&!no.includes(h))no.push(h)});if(no.length<3)continue;
+    const s=shuffle(ok),n=shuffle(no),J=(x,y)=>`${x} 和 ${y}`;
+    if(Math.random()<.5)return {q:lead('找答案相同的算式')+`<div class="big">${p}</div><div class="ask">哪兩個算式的答案都是 ${p}？</div>`,a:MC(J(s[0],s[1]),[J(s[0],n[0]),J(n[1],s[1]),J(n[0],n[2])]),e:`算算看：${ok.join('、')} 都是 ${p}。<br>答案是 <b>${J(s[0],s[1])}</b>`};
+    return {q:lead('找答案相同的算式')+`<div class="big">${a} × ${b}</div><div class="ask">哪一個算式的答案一樣？</div>`,a:MC(ok.find(x=>x!==`${a} × ${b}`),n.slice(0,3)),e:`${a} × ${b} = ${p}，${ok.filter(x=>x!==`${a} × ${b}`).join('、')} 也是 ${p}。`}}
+  return {q:calc(`${A[0]} × 6`),a:N(A[0]*6),e:`${A[0]} × 6 = <b>${A[0]*6}</b>`}},
+most(){const big=Math.random()<.5,L=[],ps=new Set();let k=0;while(L.length<4&&k++<200){const a=pick(T.filter(x=>x>1)),b=R(3,9),p=a*b;if(!ps.has(p)&&a!==b){ps.add(p);L.push([a,b,p])}}
+  const t=L.slice().sort((x,y)=>big?y[2]-x[2]:x[2]-y[2])[0],S=x=>`${x[0]} × ${x[1]}`;
+  return {q:lead('想一想')+`<div class="ask">哪一個算式的答案最${big?'大':'小'}？</div>`,a:MC(S(t),L.filter(x=>x!==t).map(S)),e:`先算出來：${L.map(x=>`${S(x)} = ${x[2]}`).join('，')}。<br>最${big?'大':'小'}的是 <b>${S(t)}</b>`}},
+row(){const a=pick(A),ks=shuffle([1,2,3,4,5,6,7,8,9]).slice(0,6).sort((x,y)=>x-y),q=R(0,5);const C=54,W0=58,H=30;let s='';
+  ['算式','答案'].forEach((h,i)=>{s+=`<rect x="0" y="${i*H}" width="${W0}" height="${H}" class="f-th"/><text x="${W0/2}" y="${i*H+20}" text-anchor="middle" class="f-tt">${h}</text>`;
+    ks.forEach((k,j)=>{const x=W0+j*C,isQ=i===1&&j===q,v=i===0?`${a}×${k}`:isQ?'?':a*k;s+=`<rect x="${x}" y="${i*H}" width="${C}" height="${H}" class="${isQ?'f-tq':i===0?'f-th':'f-td'}"/><text x="${x+C/2}" y="${i*H+20}" text-anchor="middle" class="f-tt${isQ?' q':''}">${v}</text>`})});
+  const fig=`<svg class="fig wide" viewBox="-1 -1 ${W0+6*C+2} ${2*H+2}" role="img" aria-hidden="true">${s}</svg>`;
+  return {q:lead(`完成 ${a} 的乘法表`)+`<div class="ask">表中「?」是多少？</div>`,fig,a:N(a*ks[q]),e:`${a} × ${ks[q]} = <b>${a*ks[q]}</b>`}},
+}}
+/* 寫算式的多格題要孩子自己寫，不轉成選擇題（nomc） */
+const noMC=o=>{Object.keys(o).forEach(k=>{const f=o[k];o[k]={[k](){const q=f();if(q.a.t==='multi')q.nomc=true;return q}}[k]});return o};
+const mx258=noMC(mxGens([2,5,4,8])),mx3697=noMC(mxGens([3,6,9,7])),mxAll=noMC(mxGens([2,3,4,5,6,7,8,9]));
+/* 考卷應用題：寫出乘法算式（一份的量 × 份數）、材料表、再多買一份（之後併進 NB） */
+const RECIPE=[
+  {t:'包 1 顆粽子要用：',it:[['葉子','片'],['花生','顆'],['肉','塊'],['香菇','朵']],ask:(n,x)=>`包 ${n} 顆粽子，一共要用幾${x[1]}${x[0]}？`},
+  {t:'1 束花裡有：',it:[['玫瑰','朵'],['百合','朵'],['小雛菊','朵'],['葉子','片']],ask:(n,x)=>`${n} 束花，一共有幾${x[1]}${x[0]}？`},
+  {t:'做 1 個三明治要用：',it:[['吐司','片'],['火腿','片'],['起司','片'],['番茄','片']],ask:(n,x)=>`做 ${n} 個三明治，一共要用幾${x[1]}${x[0]}？`},
+  {t:'1 串水果串有：',it:[['草莓','顆'],['香蕉','片'],['葡萄','顆'],['奇異果','片']],ask:(n,x)=>`${n} 串水果串，一共有幾${x[1]}${x[0]}？`}];
+const WEQ=[ // 寫出乘法算式的應用題
+  (a,b)=>[`一個橡皮擦長 ${a} 公分，<br>${b} 個橡皮擦接起來一樣長。`,'一共長幾公分？','公分','個橡皮擦',`${a} 公分`],
+  (a,b)=>[`一罐柳橙汁可以倒 ${a} 杯，<br>買了 ${b} 罐。`,'一共可以倒幾杯？','杯','罐',`${a} 杯`],
+  (a,b)=>[`戶外教學分組，<br>一組有 ${a} 個人，有 ${b} 組。`,'一共有幾個人？','個人','組',`${a} 個人`],
+  (a,b)=>[`一瓶牛奶可以倒滿 ${a} 個杯子，<br>媽媽買了 ${b} 瓶。`,'一共可以倒滿幾個杯子？','個','瓶',`${a} 個`],
+  (a,b)=>[`一張桌子坐 ${a} 個小朋友，<br>坐滿了 ${b} 張桌子。`,'一共坐了幾個小朋友？','個','張桌子',`${a} 個`],
+  (a,b)=>[`一隻手有 5 根手指，<br>${b} 隻手。`,'一共有幾根手指？','根','隻手','5 根',5],
+  (a,b)=>[`一臺腳踏車有 2 個輪子，<br>停了 ${b} 臺腳踏車。`,'一共有幾個輪子？','個','臺','2 個',2]];
+const NBX={
+  weq(){let [a,b]=[R(2,9),R(2,9)];const f=pick(WEQ);let w=f(a,b);if(w[5]){a=w[5];w=f(a,b)}if(a===b)return NB.weq();
+    return {q:lead('寫出乘法算式，再算算看')+story(w[0],w[1]),a:M([{v:a},{v:b,pre:'×'},{v:a*b,pre:'=',suf:w[2]}]),e:`一${w[3].replace(/^個/,'')}是 ${w[4]}，有 ${b} ${w[3]}：<br>先寫一份的 ${a}，再寫幾份 ${b}：<b>${a} × ${b} = ${a*b}</b> ${w[2]}`}},
+  recipe(){const r=pick(RECIPE),v=r.it.map(()=>R(2,9)),i=R(0,3),n=R(2,9),x=r.it[i];if(v[i]===n)return NB.recipe();
+    const st=r.t+'<br>'+r.it.map((y,j)=>`${y[0]} ${v[j]} ${y[1]}`).join('、<br>');
+    const e=`1 份要 ${v[i]} ${x[1]}${x[0]}，${n} 份就是 ${n} 個 ${v[i]}：<br><b>${v[i]} × ${n} = ${v[i]*n}</b> ${x[1]}`;
+    if(Math.random()<.5)return {q:lead('寫出乘法算式，再算算看')+story(st,r.ask(n,x)),a:M([{v:v[i]},{v:n,pre:'×'},{v:v[i]*n,pre:'=',suf:x[1]}]),e};
+    return {q:story(st,r.ask(n,x)),a:N(v[i]*n,x[1]),e:`只要看${x[0]}，其他的不用算。<br>`+e}},
+  oneMore(){const a=R(3,9),b=R(3,8),more=Math.random()<.6,c=more?b+1:b-1;
+    return {q:story(`一瓶牛奶可以倒滿 ${a} 個杯子。<br>媽媽本來要買 ${b} 瓶，<br>後來${more?'再多買':'少買了'} 1 瓶。`,'一共可以倒滿幾個杯子？'),a:N(a*c,'個'),e:`先算買了幾瓶：${b} ${more?'+':'−'} 1 = ${c} 瓶<br>再算杯子：${a} × ${c} = <b>${a*c}</b> 個`}},
+};
 Object.assign(g2,{
 cmm(){const t=R(0,2);if(t===0){const m=R(1,9);return {q:conv(`${m} 公尺 = □ 公分`),a:N(m*100,'公分'),e:`1 公尺 = 100 公分。<br>${m} 公尺 = <b>${m*100}</b> 公分`}}
   const m=R(1,8),c=R(1,99);if(t===1)return {q:conv(`${m} 公尺 ${c} 公分 = □ 公分`),a:N(m*100+c,'公分'),e:`${m} 公尺是 ${m*100} 公分，再加 ${c} 公分。<br>${m*100} + ${c} = <b>${m*100+c}</b> 公分`};
@@ -582,6 +667,7 @@ samediv(){let a,b,c,d;do{b=R(2,9);d=R(2,9);a=R(1,b-1);c=R(1,d-1)}while(gcd(a,b)>
 });
 const NB={shop2:shopGen(12,88,0),shop2m:shopGen(2,9,2),shop3:shopGen(25,480,1),digits3:digitsGen(3),digits4:digitsGen(4),digits5:digitsGen(5),
 op2:opGen(['+','−','×'],0),op3:opGen(['+','−','×','÷'],1),expr2:exprGen(2),expr3:exprGen(3),expr4:exprGen(4)};
+Object.assign(NB,noMC(NBX));
 /* ======================================================
    生活應用題庫：同一批情境可出成
    lifeGen  → 算出答案（填數字）
@@ -659,6 +745,7 @@ function toTF(q){
    （忘記進位／借位差 10、差 1、小數點錯位、分子分母顛倒…）
    ====================================================== */
 function toMC(q){
+  if(q.nomc)return q;
   const a=q.a;let ok,cands=[];
   const unit=u=>u?(u==='%'?'%':' '+u):'';
   if(a.t==='num'){
@@ -690,5 +777,5 @@ function toMC(q){
   return Object.assign({},q,{a:MC(ok,w.slice(0,3)),mcFrom:a.t});
 }
 
-window.MQ_GEN={g2,g3,g4,g5,g6,m258,m3697,mAll,util:{fr,frv,gcd,dec,simp,R,pick,shuffle,toMC,toTF},NB};
+window.MQ_GEN={g2,g3,g4,g5,g6,m258,m3697,mAll,mx258,mx3697,mxAll,util:{fr,frv,gcd,dec,simp,R,pick,shuffle,toMC,toTF},NB};
 })();
