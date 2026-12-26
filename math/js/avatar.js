@@ -79,36 +79,91 @@ const ITEMS=[
 const SLOTS=[['head','頭上'],['face','臉上'],['neck','脖子'],['back','背後'],['hand','手上']];
 const TOTAL=ITEMS.length*COLORS.length;   // 120
 const item=i=>{const b=ITEMS[i%ITEMS.length],k=(Math.floor(i/ITEMS.length)+i%ITEMS.length)%COLORS.length;return {i,base:b,slot:b.slot,color:COLORS[k][1],name:COLORS[k][0]+'色'+b.n}};
+/* ---------- 服裝（男生、女生各 12 套，原創） ----------
+   t 身體：tee 上衣／dress 洋裝／gown 長禮服／robe 長袍／tutu 芭蕾舞裙／tail 人魚尾巴
+   c 衣服顏色、ol 白衣服的描邊、sl 袖子（l 長袖／s 短袖／n 無袖）、sc 袖子顏色
+   b 下身（shorts 短褲／pants 長褲／skirt 裙子）、bc 下身顏色、lc 腿（褲襪）顏色、sh 鞋子顏色、boot 靴子
+   d 衣服上的圖案（畫在身體上）、bk 身體後面（尾巴、翅膀、披風） */
+const FITS={
+boy:[
+ {n:'日常 T 恤',t:'tee',c:'#5AA9F0',b:'shorts',bc:'#3B5A8C',d:()=>`<path d="M90 142 L100 156 L110 142" fill="#fff" opacity=".7"/>`},
+ {n:'足球隊球衣',t:'tee',c:'#E63946',sl:'s',b:'shorts',bc:'#FFFFFF',lc:'#E63946',sh:'#2B2D42',d:()=>`<path d="M88 142 L100 154 L112 142" fill="none" stroke="#fff" stroke-width="4"/><text x="100" y="188" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" font-family="Arial,sans-serif">10</text><rect x="80" y="220" width="16" height="5" fill="#fff"/><rect x="104" y="220" width="16" height="5" fill="#fff"/>`},
+ {n:'小廚師',t:'tee',c:'#FFFFFF',ol:1,b:'pants',bc:'#4B5563',d:()=>`<path d="M86 143 L114 143 L100 160Z" fill="#E63946"/>${[156,170,184].map(y=>`<circle cx="90" cy="${y}" r="2.6" fill="#9AA3B2"/><circle cx="110" cy="${y}" r="2.6" fill="#9AA3B2"/>`).join('')}`},
+ {n:'太空人',t:'tee',c:'#F1F3F7',ol:1,b:'pants',bc:'#F1F3F7',boot:1,sh:'#9AA3B2',d:()=>`<rect x="84" y="154" width="32" height="20" rx="5" fill="#3D5A80"/><circle cx="92" cy="164" r="3" fill="#FF6B6B"/><circle cx="100" cy="164" r="3" fill="#FFD166"/><circle cx="108" cy="164" r="3" fill="#6BCB77"/><rect x="66" y="190" width="68" height="7" fill="#9AA3B2"/>${star(76,150,5,'#3D5A80')}`},
+ {n:'勇者盔甲',t:'tee',c:'#C3CCD8',sc:'#8A96A6',b:'pants',bc:'#5C6370',boot:1,sh:'#7A4A26',d:()=>`<path d="M100 144 V192" stroke="#8A96A6" stroke-width="2"/><path d="M86 156 L114 156 L114 172 Q114 184 100 190 Q86 184 86 172Z" fill="#3D5A80" stroke="#F5C542" stroke-width="2.5"/>${star(100,171,7,'#F5C542')}<rect x="66" y="192" width="68" height="7" fill="#7A4A26"/>`},
+ {n:'消防員',t:'tee',c:'#E8552A',b:'pants',bc:'#E8552A',boot:1,sh:'#2B2D42',d:()=>`<rect x="66" y="176" width="68" height="7" fill="#F7D046"/><rect x="66" y="178.5" width="68" height="2" fill="#E3E8F0"/><path d="M100 144 V200" stroke="#B83E1A" stroke-width="2"/><rect x="78" y="214" width="20" height="5" fill="#F7D046"/><rect x="102" y="214" width="20" height="5" fill="#F7D046"/>`},
+ {n:'海盜',t:'tee',c:'#FFFFFF',ol:1,b:'pants',bc:'#7A5230',boot:1,sh:'#2B2D42',d:()=>`${[150,162,174].map(y=>`<rect x="70" y="${y}" width="60" height="6" fill="#E63946"/>`).join('')}<path d="M66 154 Q66 142 82 142 L88 142 L84 192 L66 192Z" fill="#2B2D42"/><path d="M134 154 Q134 142 118 142 L112 142 L116 192 L134 192Z" fill="#2B2D42"/><rect x="66" y="186" width="68" height="9" fill="#B23A48"/><path d="M122 194 L128 210 M128 194 L134 208" stroke="#B23A48" stroke-width="4" stroke-linecap="round"/>`},
+ {n:'恐龍裝',t:'tee',c:'#5CB85C',b:'pants',bc:'#5CB85C',sh:'#3E8E41',bk:()=>`<path d="M118 198 Q168 204 186 238 Q152 232 116 216Z" fill="#5CB85C"/><path d="M150 210 l6 -9 l4 11 M166 220 l7 -8 l3 12" fill="#3E8E41"/>`,d:()=>`<ellipse cx="100" cy="176" rx="20" ry="22" fill="#D9F2C4"/><path d="M86 168 h28 M84 178 h32 M86 188 h28" stroke="#A8D98A" stroke-width="2"/><path d="M70 146 l4 -10 l6 8 M124 144 l6 -8 l4 10" fill="#3E8E41"/>`},
+ {n:'忍者',t:'tee',c:'#2B2D42',b:'pants',bc:'#2B2D42',sh:'#1B1B2F',d:()=>`<path d="M82 143 L112 186 M118 143 L98 170" stroke="#4A4E69" stroke-width="3"/><rect x="66" y="184" width="68" height="8" fill="#E63946"/><path d="M128 190 L136 206 M132 190 L142 202" stroke="#E63946" stroke-width="4" stroke-linecap="round"/><path d="M80 214 h18 M80 220 h18 M102 214 h18 M102 220 h18" stroke="#4A4E69" stroke-width="2"/>`},
+ {n:'閃電英雄',t:'tee',c:'#5B4BD6',b:'pants',bc:'#5B4BD6',boot:1,sh:'#E63946',bk:()=>`<path d="M70 146 L46 228 Q100 242 154 228 L130 146Z" fill="#E63946"/>`,d:()=>`<circle cx="100" cy="166" r="13" fill="#FFD166"/><path d="M103 155 L93 168 L100 168 L96 178 L107 164 L100 164Z" fill="#E63946"/><rect x="66" y="188" width="68" height="7" fill="#FFD166"/>`},
+ {n:'小機長',t:'tee',c:'#FFFFFF',ol:1,b:'pants',bc:'#1D3557',sh:'#1B1B2F',d:()=>`<path d="M96 145 L104 145 L106 174 L100 182 L94 174Z" fill="#1D3557"/><rect x="66" y="146" width="16" height="5" rx="2" fill="#E9C46A"/><rect x="118" y="146" width="16" height="5" rx="2" fill="#E9C46A"/><path d="M110 160 l8 -2 l8 2 l-8 2Z" fill="#E9C46A"/><rect x="110" y="166" width="14" height="10" rx="2" fill="none" stroke="#D8DEE8" stroke-width="2"/>`},
+ {n:'魔法師長袍',t:'robe',c:'#3D348B',sh:'#7A4A26',d:()=>`${star(86,170,6,'#FFD166')}${star(114,196,5,'#FFD166')}${star(92,218,5,'#FFD166')}${star(118,160,4,'#FFD166')}<path d="M72 188 Q100 196 128 188" stroke="#E9C46A" stroke-width="3" fill="none"/><path d="M90 142 L100 154 L110 142" fill="#E9C46A"/>`},
+],
+girl:[
+ {n:'日常洋裝',t:'dress',c:'#FF8FB1',d:()=>`<path d="M60 196 Q100 206 140 196" stroke="#fff" stroke-width="3" fill="none" opacity=".6"/>`},
+ {n:'公主禮服',t:'gown',c:'#F7A1C4',sl:'s',sc:'#FFD1E0',sh:'#F5C542',d:()=>`<path d="M80 146 L100 172 L120 146" fill="#FFD1E0"/>${heart(100,166,6,'#F5C542')}<path d="M52 224 Q64 216 76 224 Q88 232 100 224 Q112 216 124 224 Q136 232 148 224" stroke="#F5C542" stroke-width="3" fill="none"/><path d="M64 204 Q100 214 136 204" stroke="#fff" stroke-width="2.5" fill="none" opacity=".6"/>`},
+ {n:'芭蕾舞裙',t:'tutu',c:'#FFB6D3',sl:'n',lc:'#FFE4EC',sh:'#FF8FB1',d:()=>`<path d="M84 228 L80 236 M116 228 L120 236" stroke="#FF8FB1" stroke-width="2"/>${heart(100,160,5,'#fff')}`},
+ {n:'啦啦隊',t:'tee',c:'#FFFFFF',ol:1,sl:'s',b:'skirt',bc:'#E63946',sh:'#FFFFFF',d:()=>`<path d="M66 166 L134 150 L134 160 L66 176Z" fill="#E63946"/>${star(100,184,7,'#FFD166')}<path d="M80 196 L76 214 M92 196 L90 216 M108 196 L110 216 M120 196 L124 214" stroke="#fff" stroke-width="2.5"/>`},
+ {n:'美人魚',t:'tail',c:'#B57EDC',sl:'n',bc:'#2EC4B6',d:()=>`<path d="M90 152 Q94 144 100 152 Q106 144 110 152 Q100 162 90 152Z" fill="#FFD1E0"/>${[[88,204],[104,204],[96,216],[112,216],[100,228]].map(([x,y])=>`<path d="M${x-6} ${y} q6 6 12 0" stroke="#1E9E92" stroke-width="2" fill="none"/>`).join('')}`},
+ {n:'花仙子',t:'dress',c:'#7BD389',sl:'n',sh:'#4CAF50',bk:()=>`<path d="M74 158 Q24 116 20 162 Q28 194 72 184Z" fill="#CDEFFF" fill-opacity=".85" stroke="#8FD3F4" stroke-width="2.5"/><path d="M126 158 Q176 116 180 162 Q172 194 128 184Z" fill="#CDEFFF" fill-opacity=".85" stroke="#8FD3F4" stroke-width="2.5"/>`,d:()=>`<path d="M54 208 L62 220 L72 210 L82 222 L92 212 L100 224 L108 212 L118 222 L128 210 L138 220 L146 208 Q100 218 54 208Z" fill="#B8EBC0"/><circle cx="100" cy="156" r="5" fill="#FF8FB1"/><circle cx="100" cy="156" r="2" fill="#FFD166"/>`},
+ {n:'太空人',t:'tee',c:'#F1F3F7',ol:1,sc:'#F1F3F7',b:'pants',bc:'#F1F3F7',boot:1,sh:'#C77DFF',d:()=>`<rect x="84" y="154" width="32" height="20" rx="5" fill="#C77DFF"/><circle cx="92" cy="164" r="3" fill="#FF8FB1"/><circle cx="100" cy="164" r="3" fill="#FFD166"/><circle cx="108" cy="164" r="3" fill="#8FD3F4"/><rect x="66" y="190" width="68" height="7" fill="#FF8FB1"/>${star(76,150,5,'#C77DFF')}`},
+ {n:'甜點師',t:'dress',c:'#FFC2D4',sl:'s',sc:'#FFC2D4',sh:'#B5651D',d:()=>`<path d="M84 152 L116 152 L124 208 Q100 214 76 208Z" fill="#FFFFFF"/><path d="M84 152 L90 144 M116 152 L110 144" stroke="#fff" stroke-width="3"/><path d="M92 182 L108 182 L106 194 L94 194Z" fill="#E9A06B"/><path d="M90 182 Q92 172 100 174 Q108 172 110 182Z" fill="#FF8FB1"/><circle cx="100" cy="171" r="2.5" fill="#E63946"/>`},
+ {n:'星光魔法裙',t:'dress',c:'#4A3F8C',lc:'#FFFFFF',sh:'#FFD166',d:()=>`${star(78,196,5,'#FFD166')}${star(104,206,6,'#FFD166')}${star(124,186,4,'#FFD166')}${star(90,170,4,'#FFD166')}<path d="M76 168 Q100 176 124 168" stroke="#FF8FB1" stroke-width="5" fill="none" stroke-linecap="round"/>${star(100,174,6,'#FFD166')}`},
+ {n:'雪花禮服',t:'dress',c:'#9ED8F5',sl:'n',sh:'#E0F4FF',d:()=>[[84,184,6],[112,200,7],[96,168,5],[126,180,4],[74,204,4]].map(([x,y,r])=>`<path d="M${x-r} ${y} h${2*r} M${x} ${y-r} v${2*r} M${x-r*.7} ${y-r*.7} l${r*1.4} ${r*1.4} M${x+r*.7} ${y-r*.7} l${-r*1.4} ${r*1.4}" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`).join('')+`<path d="M56 206 Q100 218 144 206" stroke="#fff" stroke-width="3" fill="none"/>`},
+ {n:'小醫生',t:'tee',c:'#FFFFFF',ol:1,b:'skirt',bc:'#7FB3E6',sh:'#FF8FB1',d:()=>`<path d="M90 142 L100 160 L110 142Z" fill="#FF8FB1"/><path d="M90 142 L96 196 M110 142 L104 196" stroke="#D8DEE8" stroke-width="2"/><path d="M84 146 Q78 176 92 180 M116 146 Q122 176 108 180" stroke="#6B7280" stroke-width="2.5" fill="none"/><circle cx="100" cy="182" r="5" fill="#9AA3B2" stroke="#6B7280" stroke-width="1.5"/><rect x="112" y="166" width="14" height="12" rx="2" fill="none" stroke="#D8DEE8" stroke-width="2"/><path d="M119 169 v6 M116 172 h6" stroke="#E63946" stroke-width="2"/>`},
+ {n:'搖滾歌手',t:'tee',c:'#2B2D42',b:'skirt',bc:'#FF4D8D',lc:'#2B2D42',boot:1,sh:'#1B1B2F',d:()=>`<rect x="90" y="144" width="20" height="50" fill="#FF8FB1"/>${star(100,166,7,'#FFD166')}<path d="M90 144 L84 194 M110 144 L116 194" stroke="#4A4E69" stroke-width="2"/><path d="M70 204 H130 M66 210 H134" stroke="#2B2D42" stroke-width="2"/>`},
+]};
+const fitList=kind=>FITS[kind==='girl'?'girl':'boy'];
+const FIT_N=12,fitOpen=got=>Math.min(FIT_N,1+Math.floor((got||0)/4));   // 一開始 1 套，之後每拿到 4 個配件多 1 套
 /* 角色本體 */
-function body(kind){
-  const girl=kind==='girl',shirt=girl?'#FF8FB1':'#5AA9F0',pants=girl?'#FF8FB1':'#3B5A8C',hair=girl?'#5B3423':'#4A2E1F';
-  let s='';
-  // 腳
-  s+=`<rect x="80" y="${girl?204:200}" width="16" height="30" rx="7" fill="${SKIN}"/><rect x="104" y="${girl?204:200}" width="16" height="30" rx="7" fill="${SKIN}"/>`;
-  s+=`<ellipse cx="86" cy="236" rx="14" ry="7" fill="#3B3B4F"/><ellipse cx="114" cy="236" rx="14" ry="7" fill="#3B3B4F"/>`;
-  if(!girl)s+=`<rect x="70" y="190" width="60" height="22" rx="8" fill="${pants}"/>`;
+function body(kind,fi){
+  const girl=kind==='girl',L=fitList(kind),F=L[fi>0&&fi<L.length?fi:0],hair=girl?'#5B3423':'#4A2E1F';
+  const c=F.c,sc=F.sc||c,lc=F.lc||SKIN,sh=F.sh||'#3B3B4F',sl=F.sl||'l',ol=F.ol?` stroke="#D8DEE8" stroke-width="2"`:'';
+  const legY=F.t==='tee'?200:204;let s='';
+  if(F.bk)s+=F.bk();
+  // 腳、鞋子
+  if(F.t!=='tail'){
+    s+=`<rect x="80" y="${legY}" width="16" height="${230-legY}" rx="7" fill="${lc}"/><rect x="104" y="${legY}" width="16" height="${230-legY}" rx="7" fill="${lc}"/>`;
+    if(F.b==='pants')s+=`<rect x="70" y="186" width="60" height="22" rx="8" fill="${F.bc}"${ol}/><rect x="78" y="196" width="20" height="34" rx="7" fill="${F.bc}"${ol}/><rect x="102" y="196" width="20" height="34" rx="7" fill="${F.bc}"${ol}/>`;
+    if(F.boot)s+=`<rect x="77" y="216" width="22" height="18" rx="6" fill="${sh}"/><rect x="101" y="216" width="22" height="18" rx="6" fill="${sh}"/>`;
+    s+=`<ellipse cx="86" cy="236" rx="14" ry="7" fill="${sh}"${sh==='#FFFFFF'||sh==='#E0F4FF'?' stroke="#D8DEE8" stroke-width="2"':''}/><ellipse cx="114" cy="236" rx="14" ry="7" fill="${sh}"${sh==='#FFFFFF'||sh==='#E0F4FF'?' stroke="#D8DEE8" stroke-width="2"':''}/>`;
+    if(F.b==='shorts')s+=`<rect x="70" y="190" width="60" height="22" rx="8" fill="${F.bc}"${F.bc==='#FFFFFF'?' stroke="#D8DEE8" stroke-width="2"':''}/>`;
+    if(F.b==='skirt')s+=`<path d="M68 188 L132 188 L144 216 Q100 226 56 216Z" fill="${F.bc}"/>`;
+  }
   // 身體
-  s+=girl?`<path d="M74 144 Q100 136 126 144 L148 212 Q100 224 52 212Z" fill="${shirt}"/><path d="M60 196 Q100 206 140 196" stroke="#fff" stroke-width="3" fill="none" opacity=".6"/>`
-         :`<rect x="66" y="142" width="68" height="58" rx="20" fill="${shirt}"/><path d="M90 142 L100 156 L110 142" fill="#fff" opacity=".7"/>`;
-  // 手臂
-  s+=`<path d="M70 152 Q50 166 46 184" stroke="${shirt}" stroke-width="15" stroke-linecap="round" fill="none"/><circle cx="45" cy="186" r="9" fill="${SKIN}"/>`;
-  s+=`<path d="M130 152 Q150 166 156 180" stroke="${shirt}" stroke-width="15" stroke-linecap="round" fill="none"/>`;
+  if(F.t==='tee')s+=`<rect x="66" y="142" width="68" height="58" rx="20" fill="${c}"${ol}/>`;
+  else if(F.t==='dress')s+=`<path d="M74 144 Q100 136 126 144 L148 212 Q100 224 52 212Z" fill="${c}"/>`;
+  else if(F.t==='gown')s+=`<path d="M76 144 Q100 136 124 144 L128 176 L154 228 Q100 242 46 228 L72 176Z" fill="${c}"/>`;
+  else if(F.t==='robe')s+=`<path d="M70 144 Q100 134 130 144 L146 230 Q100 240 54 230Z" fill="${c}"/>`;
+  else if(F.t==='tutu')s+=`<path d="M76 144 Q100 136 124 144 L128 196 Q100 202 72 196Z" fill="${c}"/><ellipse cx="100" cy="200" rx="50" ry="12" fill="#FFD6E7"/><ellipse cx="100" cy="196" rx="44" ry="10" fill="${c}"/><path d="M58 204 Q100 214 142 204" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>`;
+  else if(F.t==='tail')s+=`<path d="M74 184 Q70 210 92 226 L86 240 Q100 232 114 240 L108 226 Q130 210 126 184Z" fill="${F.bc}"/><path d="M86 238 Q74 248 64 242 Q78 236 92 228Z M114 238 Q126 248 136 242 Q122 236 108 228Z" fill="${F.bc}"/><path d="M76 144 Q100 136 124 144 L126 190 Q100 196 74 190Z" fill="${c}"/>`;
+  if(F.d)s+=F.d();
+  // 手臂（長袖整條是衣服顏色；短袖、無袖露出手臂）
+  const armL='M70 152 Q50 166 46 184',armR='M130 152 Q150 166 156 180';
+  const light=/^#(F|E)/i.test(sc);   // 白色、很淺的袖子加邊線，才看得到手臂
+  if(sl==='l'&&light)s+=`<path d="${armL}" stroke="#C9D1DC" stroke-width="19" stroke-linecap="round" fill="none"/><path d="${armR}" stroke="#C9D1DC" stroke-width="19" stroke-linecap="round" fill="none"/>`;
+  s+=`<path d="${armL}" stroke="${sl==='l'?sc:SKIN}" stroke-width="15" stroke-linecap="round" fill="none"/><path d="${armR}" stroke="${sl==='l'?sc:SKIN}" stroke-width="15" stroke-linecap="round" fill="none"/>`;
+  if(sl==='s'){const SL='M70 152 Q63 158 59 164',SR='M130 152 Q137 158 141 164';
+    if(light)s+=`<path d="${SL}" stroke="#C9D1DC" stroke-width="21" stroke-linecap="round" fill="none"/><path d="${SR}" stroke="#C9D1DC" stroke-width="21" stroke-linecap="round" fill="none"/>`;
+    s+=`<path d="${SL}" stroke="${sc}" stroke-width="17" stroke-linecap="round" fill="none"/><path d="${SR}" stroke="${sc}" stroke-width="17" stroke-linecap="round" fill="none"/>`}
+  if(F.t==='gown'&&sl==='s')s+=`<circle cx="68" cy="152" r="10" fill="${sc}"/><circle cx="132" cy="152" r="10" fill="${sc}"/>`;
+  s+=`<circle cx="45" cy="186" r="9" fill="${SKIN}"/>`;
   // 頭（皮克斯風格，和三上英語同一套畫法；原座標 ×2.24 對齊這裡的頭）
   const P=pxHead(girl,hair,{});
   const pigs=girl?`<circle cx="22.5" cy="47" r="8.4" fill="${hair}"/><circle cx="77.5" cy="47" r="8.4" fill="${hair}"/><path d="M18.5 43 Q21 40.5 24.5 41.5 M75.5 41.5 Q79 40.5 81.5 43" stroke="#fff" stroke-width="1.3" fill="none" opacity=".35" stroke-linecap="round"/><path d="M27 35 Q22 29.5 20.5 34 Q20 38.5 27 36.5Z M27 35 Q32 29.5 33.5 34 Q34 38.5 27 36.5Z M73 35 Q68 29.5 66.5 34 Q66 38.5 73 36.5Z M73 35 Q78 29.5 79.5 34 Q80 38.5 73 36.5Z" fill="#FF6B9A"/><circle cx="27" cy="35.6" r="1.6" fill="#FF6B9A"/><circle cx="73" cy="35.6" r="1.6" fill="#FF6B9A"/>`:'';
   s+=`<g transform="translate(-12 0.4) scale(2.24)">${pigs}${P.head}${P.face}${P.fringe}</g>`;
   return s;
 }
-/* wear = {head:i, face:i, neck:i, back:i, hand:i}（i 為配件編號） */
+/* wear = {head:i, face:i, neck:i, back:i, hand:i, fit:服裝編號}（i 為配件編號；fit 依男生／女生各自的服裝表） */
 function svg(kind,wear,cls){
   wear=wear||{};const on=SLOTS.map(([k])=>wear[k]).filter(x=>x!=null).map(item);
   let s='';on.filter(o=>o.base.b).forEach(o=>s+=o.base.b(o.color));
-  s+=body(kind||'boy');
+  s+=body(kind||'boy',wear.fit|0);
   ['face','head','neck','back'].forEach(sl=>on.filter(o=>o.slot===sl&&o.base.f).forEach(o=>s+=o.base.f(o.color)));
   on.filter(o=>o.slot==='hand').forEach(o=>s+=o.base.f(o.color));
   s+=`<circle cx="158" cy="184" r="9" fill="${SKIN}"/>`;   // 右手蓋在拿著的東西上
   const sh=`<ellipse cx="100" cy="240" rx="52" ry="8" fill="#000" opacity=".14"/>`;   // 腳下的影子
   return `<svg class="${cls||'av'}" viewBox="0 -16 200 262" role="img" aria-label="我的角色">${sh}${clay(s)}</svg>`;
 }
-window.MQ_AV={svg,item,ITEMS,SLOTS,TOTAL,COLORS,clay};
+window.MQ_AV={svg,item,ITEMS,SLOTS,TOTAL,COLORS,clay,FITS,fitList,fitOpen,FIT_N};
 })();
