@@ -675,3 +675,8 @@ body{font-family:var(--font);background:var(--bg) linear-gradient(180deg,var(--s
 .acct{position:relative;margin:-4px 0 6px}
 
 .table-c{grid-column:span 2;background:radial-gradient(60% 80% at 15% 10%,rgba(255,255,255,.35),transparent 60%),linear-gradient(160deg,#60A5FA,#2563EB);box-shadow:0 6px 0 #1E40AF,inset 0 2px 0 rgba(255,255,255,.5)}
+
+/* 服裝分頁：還沒解鎖的服裝顯示剪影 */
+.witem.lock{opacity:.75;cursor:default}
+.witem.lock .av{filter:brightness(0) opacity(.18)}
+.witem.lock span{color:var(--muted,#8A94A6)}
